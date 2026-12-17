@@ -66,7 +66,7 @@
 ### 完整复盘卡
 
 ```markdown
-## 【BSHL Alpha Skill 复盘卡】
+## 【BSHL Alpha Agent 复盘卡】
 
 **标的**: [Ticker/Name]
 **复盘日期**: [YYYY-MM-DD]
@@ -253,7 +253,7 @@
 
 ### 输出
 ```
-## 【BSHL Alpha Skill 复盘卡】
+## 【BSHL Alpha Agent 复盘卡】
 
 **标的**: COIN (Coinbase)
 **复盘日期**: 2026-06-06

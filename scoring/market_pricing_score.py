@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Market Pricing Score Calculator
+BSHL Alpha Agent - Market Pricing Score Calculator
 
 计算市场定价评分，评估市场是否已经定价。
 """

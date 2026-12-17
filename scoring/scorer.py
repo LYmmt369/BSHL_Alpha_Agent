@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - 统一评分入口
+BSHL Alpha Agent - 统一评分入口
 
 提供统一的评分接口，整合所有评分模块。
 """
@@ -198,7 +198,7 @@ class BSHLAlphaScorer:
     def print_score(self, score: BSHLAlphaResult):
         """打印评分结果"""
         print(f"\n{'='*60}")
-        print(f"BSHL Alpha Skill 完整评分 - {score.ticker}")
+        print(f"BSHL Alpha Agent 完整评分 - {score.ticker}")
         print(f"日期: {score.date}")
         print(f"{'='*60}\n")
 

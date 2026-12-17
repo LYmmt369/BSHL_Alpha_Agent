@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Trade Readiness Score Calculator
+BSHL Alpha Agent - Trade Readiness Score Calculator
 
 计算交易准备评分，评估现在能否进入交易准备。
 """

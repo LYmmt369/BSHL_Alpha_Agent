@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Position Risk Score Calculator
+BSHL Alpha Agent - Position Risk Score Calculator
 
 计算仓位风险评分，评估当前仓位是否合理。
 """

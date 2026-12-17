@@ -14,7 +14,7 @@
 ## 输入格式
 
 ```
-用 BSHL Alpha Skill 分析 [标的]
+用 BSHL Alpha Agent 分析 [标的]
 ```
 
 **示例标的：**
@@ -216,7 +216,7 @@
 ### 完整分析卡
 
 ```markdown
-## 【BSHL Alpha Skill 分析卡】
+## 【BSHL Alpha Agent 分析卡】
 
 **标的**: [Ticker/Name]
 **资产类别**: [美股/港股/A股/ETF/Crypto/Token]

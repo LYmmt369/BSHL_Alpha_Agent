@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Alpha Thesis Score Calculator
+BSHL Alpha Agent - Alpha Thesis Score Calculator
 
 计算投研假设评分，评估逻辑是否成立。
 """
