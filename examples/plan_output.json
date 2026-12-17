@@ -1,0 +1,225 @@
+{
+  "symbol": "DEMO",
+  "market": "crypto_spot",
+  "direction": "long",
+  "status": "watch",
+  "entry_zone": [
+    120.259,
+    120.741
+  ],
+  "stop_price": 119.5,
+  "take_profit_ladder": [
+    {
+      "level": 1,
+      "price": 121.5,
+      "reward_risk": 1.0,
+      "exit_fraction": 0.4
+    },
+    {
+      "level": 2,
+      "price": 122.5,
+      "reward_risk": 2.0,
+      "exit_fraction": 0.35
+    },
+    {
+      "level": 3,
+      "price": 123.5,
+      "reward_risk": 3.0,
+      "exit_fraction": 0.25
+    }
+  ],
+  "invalidation": "close beyond 守位 (guard) 119.5 invalidates the bottom swing structure",
+  "timeframe_alignment": {
+    "large_timeframe_bias": "long",
+    "aligned": true,
+    "counter_bias_override_required": false
+  },
+  "gann_confluence": {
+    "score": 20.0,
+    "label": "none",
+    "evidence": [
+      "swing structure confirmed 验K (VerifyK) (+10)",
+      "larger-timeframe alignment (+10)"
+    ],
+    "cycle_hits": [],
+    "square144": null,
+    "square144_scaling": null,
+    "meaning": "confluence tally, not a reversal probability"
+  },
+  "position": {
+    "direction": "long",
+    "entry_price": 120.5,
+    "stop_price": 119.5,
+    "quantity": 20.74688796680498,
+    "notional": 2500.0,
+    "margin_required": 2500.0,
+    "leverage": 1.0,
+    "risk_amount": 20.74688796680498,
+    "risk_fraction": 0.002074688796680498,
+    "liquidation_price": null,
+    "blockers": [],
+    "assumptions": [
+      "isolated margin, flat maintenance-margin rate; venue liquidation rules govern",
+      "stop fill at stop price is assumed for sizing; gaps can exceed the risk budget",
+      "fees, funding and slippage excluded from sizing; see round_trip_cost"
+    ]
+  },
+  "confidence": {
+    "score": 55,
+    "evidence": [
+      "bottom structure confirmed (锚K (AnchorK) bar 18, 验K (VerifyK) bar 19)",
+      "aligned with larger-timeframe bias",
+      "RSI 70.1 neutral/opposing zone (neutral)",
+      "Gann confluence none (20/100)"
+    ],
+    "meaning": "evidence tally, not a probability; no validated win rate exists for this setup"
+  },
+  "blockers": [],
+  "scenario": {
+    "state": {
+      "phase": "segment3_continuation",
+      "direction": "long",
+      "segments": [
+        {
+          "number": 1,
+          "role": "impulse",
+          "direction": "up",
+          "start_index": 1,
+          "end_index": 7,
+          "start_price": 99.5,
+          "end_price": 120.5,
+          "extreme_price": 120.5
+        },
+        {
+          "number": 2,
+          "role": "pullback",
+          "direction": "down",
+          "start_index": 7,
+          "end_index": 11,
+          "start_price": 120.5,
+          "end_price": 109.5,
+          "extreme_price": 109.5
+        },
+        {
+          "number": 3,
+          "role": "continuation",
+          "direction": "up",
+          "start_index": 11,
+          "end_index": 19,
+          "start_price": 109.5,
+          "end_price": 121,
+          "extreme_price": 121
+        }
+      ],
+      "retracement": 0.5238095238095238,
+      "anchor_index": 1,
+      "guard_level": 99.5,
+      "ignition_level": 100.5,
+      "evidence": [
+        "segment 1 impulse 99.5 -> 120.5 (up)",
+        "larger-timeframe bias long (aligned with segment 1)",
+        "pullback retraced 52.4% then close 121 exceeded segment 1 end 120.5; segment 3 continuation confirmed on the right side",
+        "nested inner structure: segment1_impulse (aligned with outer direction)"
+      ],
+      "transitions": [
+        "a new pullback that holds above/below the segment 3 extreme starts the next three-segment reading",
+        "close back through 120.5 downgrades to range"
+      ],
+      "inner": {
+        "phase": "segment1_impulse",
+        "direction": "long",
+        "relation": "aligned",
+        "retracement": 0.23076923076923078,
+        "anchor_index": 11,
+        "guard_level": 109.5,
+        "ignition_level": 110.5,
+        "segments": [
+          {
+            "number": 1,
+            "role": "impulse",
+            "direction": "up",
+            "start_index": 11,
+            "end_index": 17,
+            "start_price": 109.5,
+            "end_price": 122.5,
+            "extreme_price": 122.5
+          }
+        ],
+        "evidence": [
+          "segment 1 impulse 109.5 -> 122.5 (up)",
+          "larger-timeframe bias long (aligned with segment 1)",
+          "counter-move still shallow (<23.6% retracement); segment 1 impulse not yet answered by segment 2"
+        ],
+        "meaning": "nested three-segment reading inside outer segment3_continuation; inner direction long vs outer long"
+      }
+    },
+    "scenarios": [
+      {
+        "name": "continuation",
+        "probability": 0.673735104556735,
+        "evidence": [
+          "phase prior: segment3_continuation",
+          "larger timeframe aligned (+0.5)",
+          "orderly retracement 52.4% (38.2–61.8%) (+0.2)"
+        ],
+        "confirm_trigger": "right-side: 验K (VerifyK) close beyond segment 1 end 120.5, then 回K (RetestK) retest holding 启位 (ignition)",
+        "invalidation": "close beyond 守位 (guard) 99.5",
+        "right_side_action": "position only after confirmation trigger; stop at 守位 (guard)， exits at segment extremes"
+      },
+      {
+        "name": "deep_pullback_then_continuation",
+        "probability": 0.19890692738085303,
+        "evidence": [
+          "phase prior only"
+        ],
+        "confirm_trigger": "right-side: pullback reaches 61.8–78.6% zone, prints a smaller-timeframe 锚K (AnchorK), 验K (VerifyK) closes back beyond its 启位 (ignition)",
+        "invalidation": "close beyond 守位 (guard) 99.5 without recovery",
+        "right_side_action": "wait for the deep zone and its own 验K (VerifyK); no catching the fall (left-side)"
+      },
+      {
+        "name": "range",
+        "probability": 0.09877425695963675,
+        "evidence": [
+          "phase prior only"
+        ],
+        "confirm_trigger": "right-side: repeated failure at both segment extremes without a confirming close",
+        "invalidation": "confirming close beyond either range extreme （验K (VerifyK)）",
+        "right_side_action": "stand aside or trade extremes only with confirmation; no mid-range entries"
+      },
+      {
+        "name": "reversal",
+        "probability": 0.028583711102775303,
+        "evidence": [
+          "Gann time-window tally 20/100 (-0.24)"
+        ],
+        "confirm_trigger": "right-side: close beyond 守位 (guard) 99.5 plus opposite 锚K (AnchorK)/验K (VerifyK) confirmation",
+        "invalidation": "close back beyond segment 1 end in impulse direction",
+        "right_side_action": "exit/hedge impulse-direction exposure on trigger; reverse only after opposite confirmation"
+      }
+    ],
+    "leading": "continuation",
+    "meaning": "Heuristic model estimates from disclosed evidence weights; not calibrated frequencies, not guarantees. Track out-of-sample calibration before relying on them."
+  },
+  "right_side": {
+    "verify_close_beyond_ignition": true,
+    "retest_printed": false,
+    "retest_holding": false,
+    "guard_intact": true,
+    "gap_through_retest": false,
+    "actionable_right_side": false,
+    "meaning": "watch only: confirmation incomplete, entering now would be left-side prediction"
+  },
+  "levels": {
+    "anchor_index": 18,
+    "anchor": "锚K (AnchorK)",
+    "guard": 119.5,
+    "guard_label": "守位 (guard)",
+    "ignition": 120.5,
+    "ignition_label": "启位 (ignition)",
+    "verify_index": 19,
+    "verify_label": "验K (VerifyK)",
+    "retest_index": null,
+    "retest_label": "回K (RetestK)"
+  },
+  "disclaimer": "Plan only, not an order and not financial advice. No win rate is claimed; confidence is an evidence tally, not a probability of profit."
+}

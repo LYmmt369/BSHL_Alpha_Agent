@@ -80,3 +80,13 @@ probability levels as relative ranking, not odds.
 - `bshl/fractal.py` — 锚K/验K/回K measurement on closed bars.
 - `bshl/gann.py` — time-space confluence as one disclosed evidence
   input to the reversal scenario, never a standalone prediction.
+
+## Nested structure
+
+When the outer reading is in segment 2 or 3, the state also carries an
+`inner` three-segment reading of the segment-2 leg itself: its phase,
+direction, relation to the outer direction (aligned/opposing), levels
+and segment indices offset into the outer bar series. One nesting
+level only — deeper subdivision is read by switching timeframe, per
+the method. The inner reading is evidence for timing refinement; it
+never overrides the outer structure or the right-side gates.
