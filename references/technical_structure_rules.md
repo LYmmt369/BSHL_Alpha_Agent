@@ -1,6 +1,6 @@
 # Technical Structure — 当前确定性结构规则
 
-本页解释 `analyze_structure` 的当前日线规则。它描述一个实验规则集，不代表所有技术分析方法。作者实操体系的顶底分型锚K/验K/回K、RSI 分区与分级建仓规则见[分型结构规则](fractal_structure_rules.md)，实现于 [`bshl/fractal.py`](../bshl/fractal.py)，与本页的 `analyze_structure` 是两套独立规则。
+本页解释 `analyze_structure` 的当前日线规则。它描述一个实验规则集，不代表所有技术分析方法。作者实操体系的低进高出锚K/验K/回K、RSI 分区与分级建仓规则见[波段结构规则](structure_rules.md)，实现于 [`bshl/fractal.py`](../bshl/fractal.py)，与本页的 `analyze_structure` 是两套独立规则。
 
 | 计算 | 当前定义 |
 |---|---|

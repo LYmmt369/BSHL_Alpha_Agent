@@ -1,4 +1,4 @@
-"""Tests for bshl.fractal — 锚K/验K/回K definitions from the source methodology."""
+"""Tests for bshl.fractal — 锚K/验K/回K definitions from the author's practical system."""
 
 import unittest
 

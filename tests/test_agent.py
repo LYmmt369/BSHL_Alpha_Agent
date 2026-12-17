@@ -5,7 +5,7 @@ from bshl.fractal import Bar, aggregate_bars
 
 
 def synthetic_wave_bars(repeats=1):
-    """Labelled synthetic data: decline, bottom fractal, rise. Mechanics
+    """Labelled synthetic data: decline, structure-low setup, rise. Mechanics
     fixture only; proves nothing about live markets."""
     rows = []
     base = 0.0
