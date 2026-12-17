@@ -9,7 +9,7 @@ from naked-K data, pinpoint swing extremes （锚K/守位/启位）, and positio
 on the right side after confirmation — not mechanical signal trading,
 not left-side top/bottom guessing.**
 
-![Synthetic research card with decision time, rules and blockers](examples/current/no-stop/share.svg)
+![BSHL — three-segment structure probability, right-side trading](assets/social-preview.png)
 
 > **Not financial advice. No win rate or profit is claimed.** Paper
 > execution is bundled; live orders exist only through an
