@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - News Data Interface
+BSHL Alpha Agent - News Data Interface
 
 新闻数据接口抽象层，支持多新闻源。
 """

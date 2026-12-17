@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Market Data Interface
+BSHL Alpha Agent - Market Data Interface
 
 行情数据接口抽象层，支持多数据源。
 """

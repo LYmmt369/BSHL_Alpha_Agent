@@ -1,6 +1,6 @@
 # Agent Architecture / 结构概率 Agent 架构
 
-BSHL is a probabilistic structure-judgement **Agent skill**: any AI
+BSHL is a probabilistic structure-judgement **Agent framework**: any AI
 agent (or human) can drive it in any K-line market — stocks, crypto
 spot, futures and perpetual contracts with leverage, forex,
 commodities — to judge the current three-segment structure and its

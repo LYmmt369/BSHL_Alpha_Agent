@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Fundamental Data Interface
+BSHL Alpha Agent - Fundamental Data Interface
 
 基本面数据接口抽象层，支持财报数据、公司基本面等。
 """

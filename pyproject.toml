@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bshl-alpha"
-version = "2.1.1"
-description = "Automated trading Agent skill: multi-timeframe naked-K structure, Gann time-space confluence, risk engine, paper execution and gated live adapter interface"
+version = "2.1.2"
+description = "Automated trading Agent framework: multi-timeframe naked-K structure, Gann time-space confluence, risk engine, paper execution and gated live adapter interface"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
@@ -16,8 +16,8 @@ dev = ["jsonschema>=4.23,<5", "PyYAML>=6,<7"]
 visual = ["Pillow>=10,<13"]
 
 [project.urls]
-Repository = "https://github.com/LYmmt369/BSHL_Alpha_Skill"
-Issues = "https://github.com/LYmmt369/BSHL_Alpha_Skill/issues"
+Repository = "https://github.com/LYmmt369/BSHL_Alpha_Agent"
+Issues = "https://github.com/LYmmt369/BSHL_Alpha_Agent/issues"
 
 [project.scripts]
 bshl = "bshl.cli:main"

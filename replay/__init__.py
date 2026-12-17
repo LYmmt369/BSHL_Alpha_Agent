@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Replay Package
+BSHL Alpha Agent - Replay Package
 
 回放系统，用于历史回测、规则验证和个人进化。
 """

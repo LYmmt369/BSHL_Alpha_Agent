@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Replay Case Library
+BSHL Alpha Agent - Replay Case Library
 
 回放案例库，用于验证规则有效性。
 """
@@ -370,7 +370,7 @@ def main():
     # 生成性能报告
     report = performance_report.generate_report()
 
-    print("=== BSHL Alpha Skill 回放性能报告 ===\n")
+    print("=== BSHL Alpha Agent 回放性能报告 ===\n")
     print(f"总案例数: {report['summary']['total_cases']}")
     print(f"成功率: {report['summary']['success_rate']*100:.1f}%")
     print(f"平均价格变化: {report['summary']['avg_price_change']:+.2f}%")
