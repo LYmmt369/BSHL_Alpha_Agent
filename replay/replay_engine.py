@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Replay Engine
+BSHL Alpha Agent - Replay Engine
 
 Legacy case-snapshot simulation, not a bar-based backtest or execution model.
 """
@@ -350,7 +350,7 @@ def main():
     report = engine.replay()
 
     # 打印报告
-    print("=== BSHL Alpha Skill 回放报告 ===\n")
+    print("=== BSHL Alpha Agent 回放报告 ===\n")
     print(f"回放期间: {report['config']['start_date']} 至 {report['config']['end_date']}")
     print(f"初始资金: ${report['config']['initial_capital']:,.2f}")
     print(f"案例估值: {report['performance']['final_value']}")

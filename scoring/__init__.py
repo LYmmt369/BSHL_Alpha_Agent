@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Scoring Package
+BSHL Alpha Agent - Scoring Package
 
 评分系统，计算投研假设、市场定价、交易准备和仓位风险评分。
 """

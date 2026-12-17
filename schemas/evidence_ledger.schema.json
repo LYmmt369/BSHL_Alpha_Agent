@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Evidence Ledger Schema",
-  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Skill - Evidence Ledger 证据账本结构化数据定义",
+  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Agent - Evidence Ledger 证据账本结构化数据定义",
   "type": "object",
   "properties": {
     "ticker": {

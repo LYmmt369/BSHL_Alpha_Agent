@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Market Regime Schema",
-  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Skill - Market Regime 市场状态结构化数据定义",
+  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Agent - Market Regime 市场状态结构化数据定义",
   "type": "object",
   "properties": {
     "date": {

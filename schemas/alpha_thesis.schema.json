@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Alpha Thesis Schema",
-  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Skill - Alpha Thesis 投研假设结构化数据定义",
+  "description": "Hand-authored document schema: no code in this repository produces or validates documents against it; see schemas/README.md. BSHL Alpha Agent - Alpha Thesis 投研假设结构化数据定义",
   "type": "object",
   "properties": {
     "ticker": {
