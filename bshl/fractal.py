@@ -1,7 +1,7 @@
 """Top/bottom fractal (顶底分型) structure rules from the source methodology.
 
 Faithful, deterministic implementation of the 锚K/验K/回K definitions in
-the owner's source document 《顶底分型结构》. Notation used throughout:
+the author's hands-on trading experience and lessons learned. Notation used throughout:
 
     锚K AnchorK    extreme bar of a swing (identifier ``anchor``)
     验K VerifyK    confirmation bar (identifier ``verify``)
@@ -127,7 +127,7 @@ def _validate_bars(bars):
 def _swing_extremes(bars, kind):
     """Indices of strict swing extremes: lower/higher than both neighbours.
 
-    The source document defines 锚K (AnchorK) as the extreme bar of
+    The author's practice defines 锚K (AnchorK) as the extreme bar of
     "一波行情" (one swing). A strict local extreme with at least one bar on
     each side is the smallest deterministic reading; equal extremes do not
     qualify, and the final bar can never be 锚K because nothing after it
@@ -228,7 +228,7 @@ def wilder_rsi(closes, period=14):
 
 
 def rsi_zone(value, market="stock"):
-    """Source-document RSI zones: stocks 80/20, crypto 90/10."""
+    """Author's RSI zones: stocks 80/20, crypto 90/10."""
     if market not in ("stock", "crypto"):
         raise ValueError("market must be 'stock' or 'crypto'")
     if value is None:
@@ -248,7 +248,7 @@ def rsi_zone(value, market="stock"):
     return "neutral"
 
 
-# Staged entry/exit weights from the source document (分级建仓).
+# Staged entry/exit weights from the author's practice (分级建仓).
 # Aggressive 1234 (entry) / 4321 (exit); conservative 11224 / 11233.
 # Each plan sums to 10 parts of the per-asset budget.
 STAGED_PLANS = {
@@ -262,7 +262,7 @@ STAGED_PLANS = {
 def staged_plan(budget, plan="conservative_entry_a"):
     """Split a per-asset budget into staged tranche amounts.
 
-    Pure arithmetic on the document's weights; it does not decide whether
+    Pure arithmetic on the author's weights; it does not decide whether
     any tranche should be traded.
     """
     if plan not in STAGED_PLANS:
@@ -335,7 +335,7 @@ def multi_timeframe_setups(large_bars, small_bars):
     return sorted(out, key=lambda m: m.setup.anchor_index)
 
 
-# --- Other deterministic source-document measurements ---------------------
+# --- Other deterministic author's-practice measurements ---------------------
 
 def hammer_shadow(bar):
     """Shadow ratios of one bar; source rule flags shadow >= 50% of range."""
@@ -367,7 +367,7 @@ def prior_fractal_levels(bars, price):
     return {"top_guard_below": below, "bottom_guard_above": above}
 
 
-# Retracement reference parameters from the source document. Experience
+# Retracement reference parameters from the author's practice. Experience
 # parameters, NOT backtested by this repository; recorded as labelled data.
 RETRACEMENT_SCHEMES = {
     "scheme1_major": {"asset": "BTC/ETH", "levels": ((0.786, "heavy_evaluation"),)},
@@ -397,12 +397,12 @@ def retracement_levels(high, low, scheme):
 
 
 def rsi_divergences(bars, period=14):
-    """Swing-based RSI divergence observations (source-document definition).
+    """Swing-based RSI divergence observations (author's practice definition).
 
     Bottom divergence: price makes a lower swing low while RSI at that bar
     is higher than at the previous swing low. Top divergence mirrored.
     Observation only; period 14/Wilder is this repo's disclosed convention,
-    the source document does not define an RSI period.
+    the author's method does not define an RSI period.
     """
     bars = _validate_bars(bars)
     rsi = wilder_rsi([b.close for b in bars], period)
@@ -424,7 +424,7 @@ def kelly_fraction(win_probability, win_loss_ratio):
     """Kelly f* = p - (1-p)/b. Inputs are the caller's; nothing is assumed.
 
     Note p=0.5, b=1 gives f*=0: no edge, no bet. This refutes any reading
-    of the source document's Kelly discussion as a profit guarantee.
+    of the author's Kelly discussion as a profit guarantee.
     """
     for v in (win_probability, win_loss_ratio):
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
