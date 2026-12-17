@@ -47,7 +47,7 @@ Start with an explicit request: “Use bshl-alpha to organize evidence for this 
 Legacy Yahoo, SEC, news and Crypto adapter names do not imply working API integrations. Mock sources must be explicitly selected and marked. Missing data cannot establish Trade Ready or Pass. Imported daily CSV is available; live providers are not implemented. See the [README](README.md) for acceptance.
 
 
-## Fractal / multi-timeframe structure (Python API)
+## Swing / multi-timeframe structure (Python API)
 
 ```python
 from bshl.fractal import Bar, aggregate_bars, multi_timeframe_setups

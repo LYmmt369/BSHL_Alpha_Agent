@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bshl-alpha"
-version = "2.1.0"
+version = "2.1.1"
 description = "Automated trading Agent skill: multi-timeframe naked-K structure, Gann time-space confluence, risk engine, paper execution and gated live adapter interface"
 readme = "README.md"
 requires-python = ">=3.10"

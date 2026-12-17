@@ -15,7 +15,8 @@ not left-side top/bottom guessing.**
 > execution is bundled; live orders exist only through an
 > operator-supplied adapter behind hard gates (dry-run default, kill
 > switch, per-order human confirmation). Confidence scores are evidence
-> tallies, not probabilities. Any real trading decision is yours.
+> tallies; scenario probabilities are heuristic model estimates,
+> not calibrated frequencies. Any real trading decision is yours.
 
 ## English
 
@@ -32,11 +33,11 @@ instead of silently becoming approval. See
 [risk & leverage](docs/RISK_AND_LEVERAGE.md) and the
 [Gann system reference](references/gann_system.md).
 
-### Methodology: top/bottom fractals （顶底分型）
+### Methodology: low-entry/high-exit swing structures （低进高出结构）
 
 The structure method is distilled from the author's hands-on trading experience and lessons learned,
 summarised faithfully in
-[references/fractal_structure_rules.md](references/fractal_structure_rules.md)
+[references/structure_rules.md](references/structure_rules.md)
 and implemented deterministically in `bshl/fractal.py`. Notation:
 
 | Code | English | Meaning | Role |
@@ -49,10 +50,10 @@ and implemented deterministically in `bshl/fractal.py`. Notation:
 
 - **Multi-timeframe**: "one wave" is read by switching timeframes — pure naked-K, larger timeframe sets direction/structure,
   smaller timeframe refines 锚K/验K/回K entry/exit (`multi_timeframe_setups`).
-- **Bottom fractal**: 锚K is the swing-low bar; 守位 = 锚K.low is the stop
+- **Structure-low setup**: 锚K is the swing-low bar; 守位 = 锚K.low is the stop
   reference, 启位 = 锚K.high the entry reference. 验K confirms when its
   close is above 启位; 回K is the first later bar that retraces to 启位.
-  **Top fractal** mirrors this.
+  **Structure-high setup** mirrors this.
 - **123 structure**: up–down–up swings, self-similar across timeframes;
   trend weakening is observed via trendline break, lower rebound high, then
   break of the prior low.
@@ -63,7 +64,7 @@ and implemented deterministically in `bshl/fractal.py`. Notation:
   leading assets, investment money kept separate from living money.
 
 These are experience rules from the author's live trading, not validated edges.
-A detected fractal never bypasses the evidence, stop, risk/reward and risk
+A detected swing structure never bypasses the evidence, stop, risk/reward and risk
 gates below.
 
 ### A 30-second offline demo after installation
@@ -106,13 +107,14 @@ All bundled data, calendars and evidence are fictional.
 |---|---|
 | [Daily CSV contract](docs/DATA_CONTRACT.md) | Source, timezone, adjustment, availability and declared sessions; invalid input fails |
 | Deterministic structure | MA20/50, Wilder ATR14, confirmed pivots, completed parent weeks, breakout/pullback/overheat/breakdown |
-| [Fractal structure](references/fractal_structure_rules.md) | 锚K/验K/回K top/bottom fractals, Wilder RSI with stock/crypto zones, staged-sizing arithmetic on closed bars |
+| [Swing structure](references/structure_rules.md) | 锚K/验K/回K low-entry/high-exit swing structures, Wilder RSI with stock/crypto zones, staged-sizing arithmetic on closed bars |
 | Research and risk cards | Human-supplied evidence/scores; unknown checks, missing stops and kill switches block readiness |
 | [Event simulation](docs/BACKTEST.md) | US/USD daily stock/ETF cash profile, next-open fills, exits, bilateral costs, baseline and fixed splits |
 | [Local journal](docs/WORKSPACE.md) | Immutable snapshots, watchlist changes, calendar reviews, user choices, outcome review, export and restore |
 | Candidate comparison | Same split, complete reports, human holdout approval; no automatic runtime changes |
 | [Agent trade plans](docs/AGENT_ARCHITECTURE.md) | Market-agnostic OHLCV contract; structured plan with entry zone, stop, TP ladder, invalidation, evidence tally |
-| [Gann time-space](references/gann_system.md) | Angles/fan, Square of Nine, eighths, time cycles, anniversaries, squaring, confluence tally (heuristic, evidence stated) |
+| [Scenario probabilities](references/scenario_structure.md) | Three-segment state machine; continuation / deep-pullback / reversal / range scenarios with disclosed evidence weights, right-side triggers, prediction logging and Brier calibration |
+| [Gann time-space](references/gann_system.md) | Angles/fan, Square of Nine, Square of 144, eighths, time cycles, anniversaries, squaring, confluence tally (heuristic, evidence stated) |
 | [Risk & leverage](docs/RISK_AND_LEVERAGE.md) | Spot/contract sizing, liquidation estimates, volatility leverage caps, portfolio heat, cost model |
 | Execution | Paper venue bundled; live only via operator adapter behind dry-run/kill-switch/confirmation gates |
 | Agent backtest | Prefix-only signals, fees/slippage/funding, liquidation simulation, walk-forward, sample-size warnings |
@@ -151,7 +153,7 @@ and [Contributing](CONTRIBUTING.md).
 > 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
 
 结构方法源自作者多年实操经验与教训的沉淀，规则整理见
-[顶底分型规则](references/fractal_structure_rules.md)，确定性实现见
+[低进高出结构规则](references/structure_rules.md)，确定性实现见
 `bshl/fractal.py`。代号如下：
 
 | 代号 | English | 含义 | 作用 |
@@ -162,9 +164,9 @@ and [Contributing](CONTRIBUTING.md).
 | 守位 | Guard level | 止损/失效价位 | 跌破/突破则结构失效或止损 |
 | 启位 | Ignition level | 进场/触发价位 | 确认收盘与回踩均以此为参照 |
 
-底分型锚K 为一波行情最低 K 线，守位为其最低点（止损参考），
+结构低点锚K 为一波行情最低 K 线，守位为其最低点（止损参考），
 启位为其最高点（进场参考），验K 收盘高于启位确认，回K 回撤到启位进场观察；
-顶分型镜像。RSI 股票 80/20、币圈 90/10；分级建仓激进 1234/4321、
+结构高点镜像。RSI 股票 80/20、币圈 90/10；分级建仓激进 1234/4321、
 保守 11224/11233。这些是作者实操沉淀的经验规则，未经样本外验证，
 不能绕过证据、止损、盈亏比与风控门控。
 
@@ -174,7 +176,7 @@ and [Contributing](CONTRIBUTING.md).
 **“模拟准备就绪”不等于真实交易许可**。
 
 先读[快速开始](QUICKSTART.md)，再按[工作区指南](docs/WORKSPACE.md)完成保存
-与复盘。真实行情接口、券商下单、后台盯盘和收益优势均未验收。市场首先限定为
-美股/ETF 日线现金研究；其他资产需要独立适配与验证。
+与复盘。真实行情接口、券商下单、后台盯盘和收益优势均未验收。结构判断适用于任何 K 线市场（股票、加密现货与合约、外汇、商品）；
+日线研究卡与事件模拟仍以美股/ETF 现金口径为已验证边界，其他资产需独立适配与验证。
 
 MIT License · [Security](SECURITY.md) · [About](ABOUT.md)

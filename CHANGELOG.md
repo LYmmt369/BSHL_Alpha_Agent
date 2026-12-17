@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.1.1
+
+- Plain-language terminology throughout the introduction and guides:
+  swing-extreme structures are described as low-entry/high-exit
+  （低进高出） with structure-low / structure-high setups; the structure
+  rules page moved to `references/structure_rules.md`.
+- Audit fixes: repaired a garbled character in the Chinese introduction,
+  added the scenario-probability capability and Square of 144 to the
+  capability table, aligned the Chinese market-scope wording with the
+  any-K-line-market positioning, and clarified scenario probabilities
+  versus evidence tallies in the disclaimer.
+
 ## 2.1.0
 
 - Core reframed around the author's definition: judge the probability
@@ -84,16 +96,16 @@ drivable by any AI agent or human through a structured plan API.
 ## 1.0.0 — 2026-12-17
 
 First clean release of BSHL: an evidence-first research and trade-readiness
-toolkit built around multi-timeframe naked-K top/bottom fractal structure.
+toolkit built around multi-timeframe naked-K swing-extreme structure structure.
 
-- Fractal structure engine (`bshl/fractal.py`): 锚K (AnchorK) swing extreme,
+- Swing structure engine (`bshl/fractal.py`): 锚K (AnchorK) swing extreme,
   验K (VerifyK) confirmation close, 回K (RetestK) pullback to the 启位
   (Ignition level), 守位 (Guard level) invalidation, full setup lifecycle,
   multi-timeframe alignment (larger timeframe sets direction/structure,
   smaller timeframe refines entry/exit), Wilder RSI with stock 80/20 and
   crypto 90/10 zones, RSI divergence, hammer-shadow measurement, staged
   sizing plans and a Kelly calculator. Rules are documented in
-  `references/fractal_structure_rules.md`.
+  `references/structure_rules.md`.
 - Research cards with hard gates: missing evidence, stop, risk/reward or
   risk checks block readiness instead of silently passing. Imported cards
   are revalidated, including an `analysis_id` content checksum.

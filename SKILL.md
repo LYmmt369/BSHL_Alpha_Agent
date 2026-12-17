@@ -48,11 +48,11 @@ description: Probabilistic three-segment structure judgement for right-side trad
 5. Return a research/risk card with the decision time, evidence, data limitations, rule version, reasons and invalidation conditions. A readiness state is not an order.
 6. Preserve the original decision when reviewing outcomes. Propose ordinary rule changes with evidence; never disable hard risk gates automatically.
 
-## Source methodology: top/bottom fractals
+## Methodology: low-entry/high-exit swing structures
 
 The structure method distilled from the author's hands-on trading experience and lessons learned defines the approach this
 skill is named for; the faithful summary is
-[references/fractal_structure_rules.md](references/fractal_structure_rules.md)
+[references/structure_rules.md](references/structure_rules.md)
 and the deterministic implementation is `bshl/fractal.py`:
 
 - Multi-timeframe first (owner definition): "one wave" is read by switching
@@ -64,9 +64,9 @@ and the deterministic implementation is `bshl/fractal.py`:
 - Notation: 锚K AnchorK (extreme candle), 验K VerifyK (confirmation
   candle), 回K RetestK (retest/pullback candle), 守位 Guard level
   (stop/invalidation), 启位 Ignition level (entry/trigger).
-- Bottom fractal: 锚K = swing-low bar, 守位 = 锚K.low (stop reference),
+- Structure-low setup: 锚K = swing-low bar, 守位 = 锚K.low (stop reference),
   启位 = 锚K.high (entry reference); 验K confirms when its close is above
-  启位; 回K is the first later bar retracing to 启位. Top fractal mirrors this.
+  启位; 回K is the first later bar retracing to 启位. Structure-high setup mirrors this.
 - RSI zones: stocks 80/20, crypto 90/10; divergence is an observation,
   not an automatic signal.
 - Staged sizing weights: aggressive 1-2-3-4 in / 4-3-2-1 out;
@@ -74,14 +74,14 @@ and the deterministic implementation is `bshl/fractal.py`:
 - Selection: leading stocks/coins only; investment money stays separate
   from living money.
 
-A detected fractal is a measured structure, not a recommendation. It never
+A detected swing structure is a measured structure, not a recommendation. It never
 bypasses the evidence, stop, RR and risk gates above, and the source
 any illustrative return figures must never be quoted as expected returns.
 
 ## Task resources
 
 - Single asset: [deep dive](workflows/single_asset_deep_dive.md), [evidence ladder](references/evidence_ladder.md).
-- Price structure: [readiness workflow](workflows/trade_readiness_check.md), [structure rules](references/technical_structure_rules.md), [fractal rules](references/fractal_structure_rules.md).
+- Price structure: [readiness workflow](workflows/trade_readiness_check.md), [structure rules](references/technical_structure_rules.md), [structure rules](references/structure_rules.md).
 - Risk: [risk workflow](workflows/risk_governor_check.md), [scope](constitution/scope_and_safety.md).
 - Review: [post-trade workflow](workflows/post_trade_review.md), [no autonomous trading](constitution/no_autonomous_trading.md).
 - Agent trading: [architecture](docs/AGENT_ARCHITECTURE.md), [risk & leverage](docs/RISK_AND_LEVERAGE.md), [Gann system](references/gann_system.md).
