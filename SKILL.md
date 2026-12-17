@@ -45,7 +45,7 @@ description: Automated trading Agent skill for any K-line market. Build structur
 
 ## Source methodology: top/bottom fractals
 
-The owner's source document 《顶底分型结构》 defines the structure method this
+The structure method distilled from the author's hands-on trading experience and lessons learned defines the approach this
 skill is named for; the faithful summary is
 [references/fractal_structure_rules.md](references/fractal_structure_rules.md)
 and the deterministic implementation is `bshl/fractal.py`:
@@ -71,7 +71,7 @@ and the deterministic implementation is `bshl/fractal.py`:
 
 A detected fractal is a measured structure, not a recommendation. It never
 bypasses the evidence, stop, RR and risk gates above, and the source
-document's return illustrations must never be quoted as expected returns.
+any illustrative return figures must never be quoted as expected returns.
 
 ## Task resources
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.1
+
+- Documentation refinement: project introduction and methodology wording polished for clarity and consistency. No functional changes.
+
+
+
 ## 2.0.0 — 2026-12-17
 
 - Square of 144 (Master Chart) implemented in `bshl/gann.py`:

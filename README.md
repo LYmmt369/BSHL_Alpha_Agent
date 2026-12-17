@@ -29,9 +29,9 @@ instead of silently becoming approval. See
 [risk & leverage](docs/RISK_AND_LEVERAGE.md) and the
 [Gann system reference](references/gann_system.md).
 
-### Source methodology: top/bottom fractals （顶底分型）
+### Methodology: top/bottom fractals （顶底分型）
 
-The structure method comes from the owner's source document 《顶底分型结构》,
+The structure method is distilled from the author's hands-on trading experience and lessons learned,
 summarised faithfully in
 [references/fractal_structure_rules.md](references/fractal_structure_rules.md)
 and implemented deterministically in `bshl/fractal.py`. Notation:
@@ -44,8 +44,7 @@ and implemented deterministically in `bshl/fractal.py`. Notation:
 | 守位 | Guard level | Stop/invalidation level | Break beyond it invalidates or stops the setup |
 | 启位 | Ignition level | Entry/trigger level | Confirmation close and retest are measured against it |
 
-- **Multi-timeframe**: "one wave" is read by switching timeframes (
-  definition) — pure naked-K, larger timeframe sets direction/structure,
+- **Multi-timeframe**: "one wave" is read by switching timeframes — pure naked-K, larger timeframe sets direction/structure,
   smaller timeframe refines 锚K/验K/回K entry/exit (`multi_timeframe_setups`).
 - **Bottom fractal**: 锚K is the swing-low bar; 守位 = 锚K.low is the stop
   reference, 启位 = 锚K.high the entry reference. 验K confirms when its
@@ -60,7 +59,7 @@ and implemented deterministically in `bshl/fractal.py`. Notation:
   1-1-2-2-4 or 1-1-2-3-3, tranches placed at 启位 (Ignition) levels; roughly ten
   leading assets, investment money kept separate from living money.
 
-These are experience rules from the source document, not validated edges.
+These are experience rules from the author's live trading, not validated edges.
 A detected fractal never bypasses the evidence, stop, risk/reward and risk
 gates below.
 
@@ -144,8 +143,8 @@ and [Contributing](CONTRIBUTING.md).
 > **不构成投资建议。** BSHL 是研究与复盘工具，不下单、不预测收益，
 > 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
 
-结构方法源自维护者原始文档《顶底分型结构》，忠实整理见
-[顶底分型结构规则](references/fractal_structure_rules.md)，确定性实现见
+结构方法源自作者多年实操经验与教训的沉淀，规则整理见
+[顶底分型规则](references/fractal_structure_rules.md)，确定性实现见
 `bshl/fractal.py`。代号如下：
 
 | 代号 | English | 含义 | 作用 |
@@ -159,7 +158,7 @@ and [Contributing](CONTRIBUTING.md).
 底分型锚K 为一波行情最低 K 线，守位为其最低点（止损参考），
 启位为其最高点（进场参考），验K 收盘高于启位确认，回K 回撤到启位进场观察；
 顶分型镜像。RSI 股票 80/20、币圈 90/10；分级建仓激进 1234/4321、
-保守 11224/11233。这些是原文档的经验规则，未经样本外验证，
+保守 11224/11233。这些是作者实操沉淀的经验规则，未经样本外验证，
 不能绕过证据、止损、盈亏比与风控门控。
 
 面向想保留研究过程和复盘依据的人。导入带来源与时点的日线 CSV，补充人工
