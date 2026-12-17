@@ -60,11 +60,14 @@ class TradePlanTests(unittest.TestCase):
         self.large = aggregate_bars(self.small, 5)
 
     def test_actionable_long_plan(self):
+        # Default patience thresholds: conviction is not high enough,
+        # so the plan WAITs even with structure + confirmation.
         plan = build_trade_plan(symbol="TEST", market="crypto_contract",
                                 large_bars=self.large, small_bars=self.small,
                                 equity=100000, leverage=3)
         self.assertEqual(plan.direction, "long")
-        self.assertEqual(plan.status, "actionable_plan")
+        self.assertEqual(plan.decision, "WAIT")
+        self.assertEqual(plan.status, "watch")
         self.assertEqual(plan.stop_price, 88)
         self.assertLess(plan.entry_zone[0], 93)
         self.assertGreater(plan.entry_zone[1], 93)

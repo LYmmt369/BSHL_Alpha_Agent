@@ -90,3 +90,23 @@ and segment indices offset into the outer bar series. One nesting
 level only — deeper subdivision is read by switching timeframe, per
 the method. The inner reading is evidence for timing refinement; it
 never overrides the outer structure or the right-side gates.
+
+## Waiting discipline （等待纪律）
+
+Judgment is only half the method; waiting after judgment is the other
+half. Within any given period, most of the time there is no qualified
+trading opportunity. The patience gate (`bshl/patience.py`) makes
+WAIT the default decision: a setup qualifies only when confirmed
+structure, right-side confirmation （验K close beyond 启位， 回K retest
+holding, 守位 intact), larger-timeframe alignment, scenario conviction
+(supportive probability and margin over reversal above strict
+thresholds) and risk gates all pass together.
+
+A WAIT output must state the watch conditions with levels: the exact
+close, retest, alignment change or conviction build that would change
+the decision. Selectivity is quantified, not asserted:
+`opportunity_stats` reports qualified setups per 100 bars and waiting
+time between setups in backtest and calibration reporting. If setups
+appear every few bars, the thresholds — not the market — are wrong.
+This is not high-frequency trading, not gambling and not luck; it is
+waiting for high-certainty structure and striking precisely.

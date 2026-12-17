@@ -34,6 +34,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bshl.fractal import Bar
+from bshl.patience import QualificationThresholds, opportunity_stats
 from bshl.scenario import (
     PredictionRecord, assess_structure, brier_score, calibration_summary,
     log_prediction, scenario_probabilities,
@@ -85,6 +86,8 @@ def walk_forward(bars, *, symbol="UNKNOWN", window=120, horizon=30,
                  step=10, market="crypto"):
     """Yield scored PredictionRecords; forecasts use past bars only."""
     records = []
+    qualified_at = []
+    thresholds = QualificationThresholds()
     for t in range(window, len(bars) - horizon, step):
         past = bars[t - window:t]
         state = assess_structure(past)
@@ -95,9 +98,17 @@ def walk_forward(bars, *, symbol="UNKNOWN", window=120, horizon=30,
             else "stock")
         probs = {s.name: s.probability for s in assessment.scenarios}
         outcome = label_outcome(state, bars[t:t + horizon])
+        support = probs["continuation"] + \
+            probs["deep_pullback_then_continuation"]
+        if support >= thresholds.min_support_probability and \
+                support - probs["reversal"] >= \
+                thresholds.min_margin_over_opposing:
+            qualified_at.append(t)
         records.append(PredictionRecord(
             timestamp=str(past[-1].timestamp), symbol=symbol,
             phase=state.phase, probabilities=probs, outcome=outcome))
+    walk_forward.last_selectivity = opportunity_stats(
+        len(bars), qualified_at)
     return records
 
 
@@ -118,9 +129,14 @@ def main(argv=None):
                                horizon=args.horizon, step=args.step)
         all_records.extend(records)
         if records:
+            sel = walk_forward.last_selectivity
             print(f"{path}: bars={len(bars)} forecasts={len(records)} "
                   f"brier={brier_score(records):.4f} "
-                  f"(uniform baseline 0.7500)")
+                  f"(uniform baseline 0.7500) "
+                  f"qualified={sel['qualified_setups']} "
+                  f"({sel['qualified_per_100_bars']:.2f}/100 bars, "
+                  f"median wait "
+                  f"{sel['median_wait_bars_between_setups']} bars)")
         else:
             print(f"{path}: bars={len(bars)} forecasts=0")
     if all_records:

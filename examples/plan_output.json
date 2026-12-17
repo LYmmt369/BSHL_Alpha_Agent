@@ -75,6 +75,58 @@
     "meaning": "evidence tally, not a probability; no validated win rate exists for this setup"
   },
   "blockers": [],
+  "decision": "WAIT",
+  "patience": {
+    "decision": "WAIT",
+    "qualified": false,
+    "state": "wait",
+    "checks": [
+      {
+        "gate": "structure",
+        "passed": true,
+        "detail": "confirmed 锚K (AnchorK)/验K (VerifyK) swing structure present"
+      },
+      {
+        "gate": "right_side_confirmation",
+        "passed": false,
+        "detail": "right-side confirmation incomplete — entering now would be left-side guessing"
+      },
+      {
+        "gate": "timeframe_alignment",
+        "passed": true,
+        "detail": "aligned with larger-timeframe bias"
+      },
+      {
+        "gate": "scenario_support",
+        "passed": true,
+        "detail": "supportive scenario probability 0.87 (threshold 0.60)"
+      },
+      {
+        "gate": "scenario_margin",
+        "passed": true,
+        "detail": "support minus reversal +0.84 (threshold 0.20)"
+      },
+      {
+        "gate": "risk_gates",
+        "passed": true,
+        "detail": "risk gates pass"
+      }
+    ],
+    "support_probability": 0.872642031937588,
+    "opposing_probability": 0.028583711102775303,
+    "margin_over_opposing": 0.8440583208348127,
+    "thresholds": {
+      "min_support_probability": 0.6,
+      "min_margin_over_opposing": 0.2,
+      "require_right_side": true,
+      "require_alignment": true
+    },
+    "watch_conditions": [
+      "wait for a 回K (RetestK) retest of 启位 (ignition) 120.5 that holds on close",
+      "meanwhile: no position. Waiting is the position."
+    ],
+    "meaning": "no qualified opportunity right now. Most of the time this is the correct answer; waiting is the discipline, not a missed trade"
+  },
   "scenario": {
     "state": {
       "phase": "segment3_continuation",

@@ -21,13 +21,18 @@ plan = build_trade_plan(symbol="DEMO", market="crypto_spot",
 
 Result summary (dual-display levels 锚K AnchorK / 守位 guard / 启位 ignition):
 
-- status: `watch` · direction: `long` ·
+- decision: `WAIT` （等待 — the default; no qualified opportunity yet) ·
+  status: `watch` · direction: `long` ·
   entry zone: (120.259, 120.741) · stop 守位 (guard): 119.5
 - structure phase: `segment3_continuation` · leading scenario:
   `continuation` · probabilities: continuation 67%, deep_pullback_then_continuation 20%, range 10%, reversal 3%
 - nested inner structure: `segment1_impulse`
 - right-side actionable: `False`
   — watch only: confirmation incomplete, entering now would be left-side prediction
+- watch conditions: wait for a 回K (RetestK) retest of 启位 (ignition)
+  120.5 that holds on close; meanwhile no position — waiting is the
+  position. Scenario conviction alone (67% continuation) does not
+  override missing right-side confirmation.
 - confidence: 55/100 evidence tally, not a
   probability; scenario probabilities are heuristic estimates, not
   calibrated frequencies (see [calibration](../docs/CALIBRATION.md)).
