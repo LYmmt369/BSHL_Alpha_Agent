@@ -1,11 +1,15 @@
-# Agent Architecture / 自动化交易 Agent 架构
+# Agent Architecture / 结构概率 Agent 架构
 
-BSHL v2 is an automated trading **Agent skill**: any AI agent (or human)
-can drive it in any K-line market — stocks, crypto spot, futures and
-perpetual contracts with leverage, forex, commodities — to produce
-structured, auditable trade plans from naked-K data, paper-trade them,
-backtest them, and, only behind hard gates, hand an exact order to a
-live adapter the operator supplies.
+BSHL is a probabilistic structure-judgement **Agent skill**: any AI
+agent (or human) can drive it in any K-line market — stocks, crypto
+spot, futures and perpetual contracts with leverage, forex,
+commodities — to judge the current three-segment structure and its
+scenario probabilities from naked-K data, pinpoint swing extremes, and
+plan right-side entries after confirmation. It is not mechanical
+signal trading. Paper execution is bundled for rehearsal; backtest is
+a validation tool; live orders exist only behind hard gates through an
+adapter the operator supplies. See
+[scenario structure](../references/scenario_structure.md).
 
 > **Not financial advice. No win rate or profit is claimed.** Plans are
 > evidence tallies with invalidation levels. Live execution is not

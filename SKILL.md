@@ -1,11 +1,11 @@
 ---
 name: bshl-alpha
-description: Automated trading Agent skill for any K-line market. Build structured trade plans from multi-timeframe naked-K top/bottom fractal structure (锚K/验K/回K) plus Gann time-space confluence (angles, Square of Nine, Square of 144, time cycles), size spot or leveraged-contract positions with liquidation-aware risk limits, paper-trade and walk-forward backtest, and hand exact orders to an operator-supplied live adapter only behind dry-run, kill-switch and human-confirmation gates. Not financial advice; no win rate claimed.
+description: Probabilistic three-segment structure judgement for right-side trading in any K-line market. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） across timeframes, and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
 ---
 
 # BSHL Alpha Skill
 
-## Agent workflow (automated trading)
+## Agent workflow (structure scenarios, right-side)
 
 1. Establish symbol, market (`stock`/`crypto_spot`/`crypto_contract`/
    `futures`/`forex`/`commodity`), timeframes, equity, leverage and
@@ -15,7 +15,10 @@ description: Automated trading Agent skill for any K-line market. Build structur
 2. Load closed OHLCV bars for a large and a small timeframe via
    `bshl.agent.load_ohlcv_csv` / `load_ohlcv_json` or an operator
    adapter. Never fabricate bars; never include the forming bar.
-3. Call `bshl.agent.build_trade_plan(...)`. Report the whole plan:
+3. Call `bshl.agent.build_trade_plan(...)`. Report the whole plan,
+   starting with the three-segment state and scenario probabilities
+   (leading scenario, evidence, confirmation triggers, invalidation),
+   then:
    direction, entry zone （启位）, stop （守位）, TP ladder, invalidation,
    timeframe alignment, Gann confluence evidence, position sizing and
    blockers. A blocked plan stays blocked; counter-bias setups need
@@ -28,11 +31,13 @@ description: Automated trading Agent skill for any K-line market. Build structur
 5. Any venue integrates via `bshl/platform.py` (capability declaration,
    generic REST spec, CCXT-style mapping); never hard-code a platform
    into core logic, and never store credentials in the repo.
-6. Validate any rule change with `bshl.agent_backtest.walk_forward`
-   before proposing it; report sample-size warnings with metrics.
-   Never present backtest or synthetic results as expected returns.
-   Real-data results live in `docs/BACKTEST_REPORT.md` (currently
-   negative on BTC/ETH daily); quote them with their warnings.
+6. Backtest is a validation tool, not the product: use
+   `bshl.agent_backtest.walk_forward` to check rule changes, report
+   sample-size warnings, never present replay results as expected
+   returns. Real-data results live in `docs/BACKTEST_REPORT.md`
+   (currently negative on BTC/ETH daily); quote them with warnings.
+   Log scenario predictions (`bshl.scenario.log_prediction`) and score
+   calibration with Brier score before trusting probability levels.
 
 ## Research workflow
 

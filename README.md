@@ -1,11 +1,13 @@
-# BSHL — Automated Trading Agent Skill （自动化交易 Agent）
+# BSHL — Three-Segment Structure Scenarios for Right-Side Trading （三段式结构概率 · 右侧交易）
 
 [![Verification](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml)
 [English](#english) · [中文](#中文) · [Quickstart](QUICKSTART.md)
 
-**Any AI agent, any K-line market: multi-timeframe naked-K structure +
-Gann time-space confluence → structured, auditable trade plans with
-risk sizing, paper execution and a gated live-adapter interface.**
+**Any AI agent, any K-line market: judge the probability of the current
+three-segment structure (impulse → pullback → continuation or failure)
+from naked-K data, pinpoint swing extremes （锚K/守位/启位）, and position
+on the right side after confirmation — not mechanical signal trading,
+not left-side top/bottom guessing.**
 
 ![Synthetic research card with decision time, rules and blockers](examples/current/no-stop/share.svg)
 
@@ -17,7 +19,8 @@ risk sizing, paper execution and a gated live-adapter interface.**
 
 ## English
 
-BSHL is an automated trading Agent skill and Python toolkit. Feed it
+BSHL is a probabilistic structure-judgement skill and Python toolkit
+any AI agent can call. Feed it
 closed OHLCV bars from any K-line market (stocks, crypto spot and
 leveraged contracts, forex, commodities); the larger timeframe sets
 direction and structure, the smaller timeframe refines 锚K/验K/回K
@@ -138,7 +141,11 @@ and [Contributing](CONTRIBUTING.md).
 
 ## 中文
 
-**证据驱动投研与交易准备。每次判断都说清：依据是什么、被什么阻断、什么变化会让它失效。**
+**三段式结构概率判断，右侧交易。** 从当前一段 K 线判定三段式结构
+（第一段推动、第二段回撤、第三段延续或失败）的概率，找准最低/最高点
+定进出场位置；等结构确认后在右侧提前布局，不是机械套公式，
+也不是左侧猜顶猜底。每次判断都说清：依据是什么、什么触发确认、
+什么变化会让它失效。
 
 > **不构成投资建议。** BSHL 是研究与复盘工具，不下单、不预测收益，
 > 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
