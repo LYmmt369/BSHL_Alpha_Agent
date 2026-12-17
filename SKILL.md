@@ -3,7 +3,7 @@ name: bshl-alpha
 description: Probabilistic three-segment structure judgement for right-side trading in any K-line market. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） across timeframes, and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
 ---
 
-# BSHL Alpha Skill
+# BSHL Alpha Agent
 
 ## Agent workflow (structure scenarios, right-side)
 

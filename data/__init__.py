@@ -1,5 +1,5 @@
 """
-BSHL Alpha Skill - Data Interfaces Package
+BSHL Alpha Agent - Data Interfaces Package
 
 数据接口抽象层，支持多数据源。
 """

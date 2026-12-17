@@ -8,8 +8,8 @@
 Python 3.10+ and Git. Clone this repository and enter its directory:
 
 ```shell
-git clone https://github.com/LYmmt369/BSHL_Alpha_Skill.git
-cd BSHL_Alpha_Skill
+git clone https://github.com/LYmmt369/BSHL_Alpha_Agent.git
+cd BSHL_Alpha_Agent
 ```
 
 Use an isolated environment. On Windows installation includes `tzdata` for IANA timezones. JSON Schema validation is a development dependency:
@@ -36,7 +36,7 @@ For your own CSV, provide metadata and research context following [the data cont
 python -m bshl analyze --csv prices.csv --metadata prices.metadata.json --context research.json --as-of 2025-05-23T20:00:00+00:00 --output outputs/my-analysis
 ```
 
-## Load the skill
+## Load the Agent framework
 
 Use a folder named `bshl-alpha` containing this repository, including SKILL.md and its relative resources. For Codex, place it in `~/.codex/skills/bshl-alpha`; for Claude Code, `~/.claude/skills/bshl-alpha`. Keep code and references together. Restart/reload the target agent's skill discovery as needed and verify the displayed skill before relying on automatic routing.
 

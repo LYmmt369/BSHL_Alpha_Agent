@@ -1,7 +1,7 @@
 > 当前接口以[数据合同](../docs/DATA_CONTRACT.md)和[核心原则](core_principles.md)为准；本词汇表保留研究概念，不代表相关功能均已实现。
 
 # Terminology
-## BSHL Alpha Skill 术语表
+## BSHL Alpha Agent 术语表
 
 ---
 

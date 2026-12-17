@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.2
+
+- Project renamed to BSHL Alpha Agent (`BSHL_Alpha_Agent`): the
+  project is an Agent framework any AI can call; titles, badges,
+  clone URLs and package metadata updated accordingly. The
+  `SKILL.md` entrypoint filename is retained as the agent-host
+  loading convention.
+
 ## 2.1.1
 
 - Plain-language terminology throughout the introduction and guides:

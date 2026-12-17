@@ -1,6 +1,6 @@
 # BSHL — Three-Segment Structure Scenarios for Right-Side Trading （三段式结构概率 · 右侧交易）
 
-[![Verification](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml)
+[![Verification](https://github.com/LYmmt369/BSHL_Alpha_Agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Agent/actions/workflows/ci.yml)
 [English](#english) · [中文](#中文) · [Quickstart](QUICKSTART.md)
 
 **Any AI agent, any K-line market: judge the probability of the current
@@ -20,7 +20,7 @@ not left-side top/bottom guessing.**
 
 ## English
 
-BSHL is a probabilistic structure-judgement skill and Python toolkit
+BSHL is a probabilistic structure-judgement Agent framework and Python toolkit
 any AI agent can call. Feed it
 closed OHLCV bars from any K-line market (stocks, crypto spot and
 leveraged contracts, forex, commodities); the larger timeframe sets
@@ -73,8 +73,8 @@ Python 3.10+, an isolated environment, and no API keys. Windows installation
 includes `tzdata` for exchange timezones.
 
 ```shell
-git clone https://github.com/LYmmt369/BSHL_Alpha_Skill.git
-cd BSHL_Alpha_Skill
+git clone https://github.com/LYmmt369/BSHL_Alpha_Agent.git
+cd BSHL_Alpha_Agent
 python -m venv .venv
 ```
 
