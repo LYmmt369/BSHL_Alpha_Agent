@@ -1,0 +1,156 @@
+# BSHL — Evidence-first Research & Trade Readiness
+
+[![Verification](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml)
+[English](#english) · [中文](#中文) · [Quickstart](QUICKSTART.md)
+
+**Make a market judgment explainable: what supports it, what blocks it, and what would invalidate it.**
+
+![Synthetic research card with decision time, rules and blockers](examples/current/no-stop/share.svg)
+
+> **Not financial advice.** BSHL is a research and review toolkit. It does not
+> place orders, does not forecast returns, and no score or structure in it is a
+> probability of profit or a guarantee. Any real trading decision is yours.
+
+## English
+
+BSHL is a lightweight research skill and Python toolkit. Import a dated CSV,
+supply your research evidence, calculate price structure, check risk gates and
+preserve the decision for review. Missing information blocks readiness instead
+of silently becoming approval.
+
+### Source methodology: top/bottom fractals （顶底分型）
+
+The structure method comes from the owner's source document 《顶底分型结构》,
+summarised faithfully in
+[references/fractal_structure_rules.md](references/fractal_structure_rules.md)
+and implemented deterministically in `bshl/fractal.py`. Notation:
+
+| Code | English | Meaning | Role |
+|---|---|---|---|
+| 锚K | AnchorK | Extreme candle of one swing | Defines the structure and its two levels |
+| 验K | VerifyK | Confirmation candle | Confirms the 锚K as the swing extreme |
+| 回K | RetestK | Retest/pullback candle | First pullback to the 启位 after confirmation |
+| 守位 | Guard level | Stop/invalidation level | Break beyond it invalidates or stops the setup |
+| 启位 | Ignition level | Entry/trigger level | Confirmation close and retest are measured against it |
+
+- **Multi-timeframe**: "one wave" is read by switching timeframes (
+  definition) — pure naked-K, larger timeframe sets direction/structure,
+  smaller timeframe refines 锚K/验K/回K entry/exit (`multi_timeframe_setups`).
+- **Bottom fractal**: 锚K is the swing-low bar; 守位 = 锚K.low is the stop
+  reference, 启位 = 锚K.high the entry reference. 验K confirms when its
+  close is above 启位; 回K is the first later bar that retraces to 启位.
+  **Top fractal** mirrors this.
+- **123 structure**: up–down–up swings, self-similar across timeframes;
+  trend weakening is observed via trendline break, lower rebound high, then
+  break of the prior low.
+- **RSI**: overbought/oversold at 80/20 for stocks, 90/10 for crypto;
+  divergence is an observation input, not an automatic signal.
+- **Staged sizing**: aggressive 1-2-3-4 in / 4-3-2-1 out; conservative
+  1-1-2-2-4 or 1-1-2-3-3, tranches placed at 启位 (Ignition) levels; roughly ten
+  leading assets, investment money kept separate from living money.
+
+These are experience rules from the source document, not validated edges.
+A detected fractal never bypasses the evidence, stop, risk/reward and risk
+gates below.
+
+### A 30-second offline demo after installation
+
+Python 3.10+, an isolated environment, and no API keys. Windows installation
+includes `tzdata` for exchange timezones.
+
+```shell
+git clone https://github.com/LYmmt369/BSHL_Alpha_Skill.git
+cd BSHL_Alpha_Skill
+python -m venv .venv
+```
+
+Windows PowerShell:
+
+```powershell
+.venv/Scripts/python -m pip install -e ".[dev]"
+.venv/Scripts/python scripts/run_demo.py
+```
+
+Linux/macOS:
+
+```shell
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python scripts/run_demo.py
+```
+
+The script generates three Markdown/JSON/SVG cards under `outputs/three-cases`.
+All bundled data, calendars and evidence are fictional.
+
+| Example | Measured structure | Simulated gate result | Actual research status |
+|---|---|---|---|
+| [Breakout](examples/current/breakout/card.md) | Confirmed Breakout | Trade Ready | Research Only — mock data |
+| [No selected stop](examples/current/no-stop/card.md) | Confirmed Breakout | Avoid | Research Only — mock data |
+| [Overheated](examples/current/overheated/card.md) | Exhaustion | Veto | Research Only — mock data |
+
+### What works
+
+| Capability | Implemented boundary |
+|---|---|
+| [Daily CSV contract](docs/DATA_CONTRACT.md) | Source, timezone, adjustment, availability and declared sessions; invalid input fails |
+| Deterministic structure | MA20/50, Wilder ATR14, confirmed pivots, completed parent weeks, breakout/pullback/overheat/breakdown |
+| [Fractal structure](references/fractal_structure_rules.md) | 锚K/验K/回K top/bottom fractals, Wilder RSI with stock/crypto zones, staged-sizing arithmetic on closed bars |
+| Research and risk cards | Human-supplied evidence/scores; unknown checks, missing stops and kill switches block readiness |
+| [Event simulation](docs/BACKTEST.md) | US/USD daily stock/ETF cash profile, next-open fills, exits, bilateral costs, baseline and fixed splits |
+| [Local journal](docs/WORKSPACE.md) | Immutable snapshots, watchlist changes, calendar reviews, user choices, outcome review, export and restore |
+| Candidate comparison | Same split, complete reports, human holdout approval; no automatic runtime changes |
+| [Share card](docs/SHARING.md) | Portable SVG retains identity, time, data mode, rules, source and invalidation |
+
+Legacy live-data adapters are unimplemented and fail explicitly. There is no
+broker, autonomous order placement, background monitoring, universal
+multi-market execution or validated trading edge. Scores are experimental
+heuristics, not return probabilities. Imported sources remain user-supplied
+and need independent checking. Schema validation verifies format and gates,
+not factual truth.
+
+### Verify
+
+```shell
+python -m unittest discover -s tests -v
+python scripts/check_repository.py
+python scripts/validate_examples.py
+```
+
+CI runs Windows, Linux and macOS on Python 3.10 and 3.13. Tests verify
+mechanics, not investment performance. See [the changelog](CHANGELOG.md)
+and [Contributing](CONTRIBUTING.md).
+
+## 中文
+
+**证据驱动投研与交易准备。每次判断都说清：依据是什么、被什么阻断、什么变化会让它失效。**
+
+> **不构成投资建议。** BSHL 是研究与复盘工具，不下单、不预测收益，
+> 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
+
+结构方法源自维护者原始文档《顶底分型结构》，忠实整理见
+[顶底分型结构规则](references/fractal_structure_rules.md)，确定性实现见
+`bshl/fractal.py`。代号如下：
+
+| 代号 | English | 含义 | 作用 |
+|---|---|---|---|
+| 锚K | AnchorK | 一波行情的极值 K 线 | 定义结构及其两个价位 |
+| 验K | VerifyK | 确认 K 线 | 确认锚K 为一波行情极值 |
+| 回K | RetestK | 回踩/回撤 K 线 | 确认后首次回撤到启位 |
+| 守位 | Guard level | 止损/失效价位 | 跌破/突破则结构失效或止损 |
+| 启位 | Ignition level | 进场/触发价位 | 确认收盘与回踩均以此为参照 |
+
+底分型锚K 为一波行情最低 K 线，守位为其最低点（止损参考），
+启位为其最高点（进场参考），验K 收盘高于启位确认，回K 回撤到启位进场观察；
+顶分型镜像。RSI 股票 80/20、币圈 90/10；分级建仓激进 1234/4321、
+保守 11224/11233。这些是原文档的经验规则，未经样本外验证，
+不能绕过证据、止损、盈亏比与风控门控。
+
+面向想保留研究过程和复盘依据的人。导入带来源与时点的日线 CSV，补充人工
+研究证据，计算 K 线结构与风险状态，再保存判断。缺止损、未收盘、证据不足、
+风控未知时，系统不会默认为通过。三个示例全部使用虚构数据，
+**“模拟准备就绪”不等于真实交易许可**。
+
+先读[快速开始](QUICKSTART.md)，再按[工作区指南](docs/WORKSPACE.md)完成保存
+与复盘。真实行情接口、券商下单、后台盯盘和收益优势均未验收。市场首先限定为
+美股/ETF 日线现金研究；其他资产需要独立适配与验证。
+
+MIT License · [Security](SECURITY.md) · [About](ABOUT.md)
