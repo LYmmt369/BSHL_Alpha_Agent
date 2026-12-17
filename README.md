@@ -1,22 +1,33 @@
-# BSHL — Evidence-first Research & Trade Readiness
+# BSHL — Automated Trading Agent Skill （自动化交易 Agent）
 
 [![Verification](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Skill/actions/workflows/ci.yml)
 [English](#english) · [中文](#中文) · [Quickstart](QUICKSTART.md)
 
-**Make a market judgment explainable: what supports it, what blocks it, and what would invalidate it.**
+**Any AI agent, any K-line market: multi-timeframe naked-K structure +
+Gann time-space confluence → structured, auditable trade plans with
+risk sizing, paper execution and a gated live-adapter interface.**
 
 ![Synthetic research card with decision time, rules and blockers](examples/current/no-stop/share.svg)
 
-> **Not financial advice.** BSHL is a research and review toolkit. It does not
-> place orders, does not forecast returns, and no score or structure in it is a
-> probability of profit or a guarantee. Any real trading decision is yours.
+> **Not financial advice. No win rate or profit is claimed.** Paper
+> execution is bundled; live orders exist only through an
+> operator-supplied adapter behind hard gates (dry-run default, kill
+> switch, per-order human confirmation). Confidence scores are evidence
+> tallies, not probabilities. Any real trading decision is yours.
 
 ## English
 
-BSHL is a lightweight research skill and Python toolkit. Import a dated CSV,
-supply your research evidence, calculate price structure, check risk gates and
-preserve the decision for review. Missing information blocks readiness instead
-of silently becoming approval.
+BSHL is an automated trading Agent skill and Python toolkit. Feed it
+closed OHLCV bars from any K-line market (stocks, crypto spot and
+leveraged contracts, forex, commodities); the larger timeframe sets
+direction and structure, the smaller timeframe refines 锚K/验K/回K
+entry and exit, Gann time-space references (angles, Square of Nine, Square of 144, time cycles) add confluence, and the
+risk engine sizes the plan — spot or leveraged, with liquidation
+estimates and TP/SL ladders. Missing information blocks the plan
+instead of silently becoming approval. See
+[Agent architecture](docs/AGENT_ARCHITECTURE.md),
+[risk & leverage](docs/RISK_AND_LEVERAGE.md) and the
+[Gann system reference](references/gann_system.md).
 
 ### Source methodology: top/bottom fractals （顶底分型）
 
@@ -98,14 +109,21 @@ All bundled data, calendars and evidence are fictional.
 | [Event simulation](docs/BACKTEST.md) | US/USD daily stock/ETF cash profile, next-open fills, exits, bilateral costs, baseline and fixed splits |
 | [Local journal](docs/WORKSPACE.md) | Immutable snapshots, watchlist changes, calendar reviews, user choices, outcome review, export and restore |
 | Candidate comparison | Same split, complete reports, human holdout approval; no automatic runtime changes |
+| [Agent trade plans](docs/AGENT_ARCHITECTURE.md) | Market-agnostic OHLCV contract; structured plan with entry zone, stop, TP ladder, invalidation, evidence tally |
+| [Gann time-space](references/gann_system.md) | Angles/fan, Square of Nine, eighths, time cycles, anniversaries, squaring, confluence tally (heuristic, evidence stated) |
+| [Risk & leverage](docs/RISK_AND_LEVERAGE.md) | Spot/contract sizing, liquidation estimates, volatility leverage caps, portfolio heat, cost model |
+| Execution | Paper venue bundled; live only via operator adapter behind dry-run/kill-switch/confirmation gates |
+| Agent backtest | Prefix-only signals, fees/slippage/funding, liquidation simulation, walk-forward, sample-size warnings |
+| Platform adapters | Universal capability-declared adapter contract (`bshl/platform.py`): any exchange/broker, generic REST spec, CCXT-style mapping; no venue lock-in |
+| Real-data report | [docs/BACKTEST_REPORT.md](docs/BACKTEST_REPORT.md): Binance public BTC/ETH daily+4h backtests, negative results published as-is |
 | [Share card](docs/SHARING.md) | Portable SVG retains identity, time, data mode, rules, source and invalidation |
 
-Legacy live-data adapters are unimplemented and fail explicitly. There is no
-broker, autonomous order placement, background monitoring, universal
-multi-market execution or validated trading edge. Scores are experimental
-heuristics, not return probabilities. Imported sources remain user-supplied
-and need independent checking. Schema validation verifies format and gates,
-not factual truth.
+No live data adapter, broker connection or credential storage ships in
+this repo; live execution is an interface the operator implements and
+gates. There is no validated trading edge and no claimed win rate:
+scores are evidence tallies and Gann confluence is a heuristic
+attention layer (see the evidence assessment in the Gann reference).
+Imported data remains user-supplied and needs independent checking.
 
 ### Verify
 

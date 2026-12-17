@@ -1,5 +1,59 @@
 # Changelog
 
+## 2.0.0 — 2026-12-17
+
+- Square of 144 (Master Chart) implemented in `bshl/gann.py`:
+  documented 12x12 construction, divisions 18/36/48/54/72/90/96/108/
+  126/144 on price and time sides, explicit price-per-unit scaling,
+  cell numbering, price-time position/confluence measurement, tallied
+  in `reversal_window_score` with de-duplication against 144-bar cycle
+  hits. Variant choice vs range-squaring and numbered-cell readings
+  documented in `references/gann_system.md`; heuristic/unverified.
+- Universal platform layer (`bshl/platform.py`): capability
+  declaration, `PlatformAdapter` protocol for any exchange/broker,
+  declarative `GenericRESTSpec`, CCXT-style unified mapping and row
+  normalisation, symbol canonicalisation. No venue lock-in; trading
+  still only through `ExecutionGate`.
+- Real-data backtest: `scripts/fetch_binance_klines.py` (free public
+  Binance klines, no key) and `docs/BACKTEST_REPORT.md` — BTC/ETH
+  daily (2022-11→2026-12) and 4h runs at 1x/3x plus walk-forward,
+  published with negative results intact (daily −4% to −5%, win rates
+  34–36%, zero liquidations; strategy underperformed buy-and-hold).
+  No edge is claimed.
+
+BSHL becomes an automated trading Agent skill for any K-line market
+(stocks, crypto spot and leveraged contracts, forex, commodities),
+drivable by any AI agent or human through a structured plan API.
+
+- Agent layer (`bshl/agent.py`): market-agnostic OHLCV CSV/JSON input
+  contract and adapter interface; `build_trade_plan` emits direction,
+  entry zone （启位）, stop （守位）, take-profit ladder, invalidation,
+  timeframe alignment, Gann confluence and an evidence-tally confidence
+  block. No win rate is claimed; confidence is not a probability.
+- Gann time-space module (`bshl/gann.py`, `references/gann_system.md`):
+  angles/fan with explicit scaling, Square of Nine with explicit
+  decimal scale, eighths/thirds, bar and calendar time cycles,
+  anniversary dates, price-time squaring, and a disclosed-weight
+  reversal-window confluence tally. Documented Gann methods are
+  separated from later formalisations and modern heuristics; evidence
+  status is stated honestly (weak; heuristic attention layer).
+- Risk engine (`bshl/risk.py`, `docs/RISK_AND_LEVERAGE.md`): spot and
+  leveraged-contract sizing from a risk budget, isolated-margin
+  liquidation estimates with stop-before-liquidation blocking,
+  volatility-scaled leverage caps, TP/SL ladders, portfolio heat and
+  fee/slippage/funding cost model.
+- Execution layer (`bshl/execution.py`): bundled paper-trading venue;
+  live execution only as an operator-supplied adapter interface behind
+  `ExecutionGate` (dry-run default, kill switch, leverage/notional
+  caps, per-order human confirmation token). No credentials in repo.
+- Agent backtest (`bshl/agent_backtest.py`): prefix-only signals,
+  next-open fills, fees/slippage/funding, intrabar liquidation
+  simulation, TP-ladder partial exits, walk-forward stability report,
+  metrics with sample-size warnings. Synthetic fixtures are labelled.
+- Docs: `docs/AGENT_ARCHITECTURE.md` capability matrix and safety
+  constitution; README/SKILL repositioned for agent operation.
+- Not financial advice. No profit or win-rate guarantee anywhere.
+
 ## 1.0.0 — 2026-12-17
 
 First clean release of BSHL: an evidence-first research and trade-readiness
