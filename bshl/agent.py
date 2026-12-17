@@ -31,6 +31,7 @@ from .fractal import Bar, multi_timeframe_setups, wilder_rsi, rsi_zone
 from .gann import (cycle_windows_bars, gann_fan, reversal_window_score,
                    square_of_144_position, square_of_nine_angle)
 from .risk import RiskLimits, plan_position, tp_sl_ladder
+from .scenario import assess_structure, right_side_triggers, scenario_probabilities
 
 __all__ = [
     "MARKETS",
@@ -124,6 +125,8 @@ class TradePlan:
     position: dict | None
     confidence: dict             # evidence tally, not a probability
     blockers: tuple
+    scenario: dict = None        # three-segment scenario probabilities
+    right_side: dict = None      # confirmation trigger state
     disclaimer: str = ("Plan only, not an order and not financial advice. "
                        "No win rate is claimed; confidence is an evidence "
                        "tally, not a probability of profit.")
@@ -139,6 +142,27 @@ def _latest_actionable(setups):
         return None
     live.sort(key=lambda m: (m.aligned, m.setup.verify_index))
     return live[-1]
+
+
+def _scenario_block(small_bars, bias, market, gann_score, volumes=None):
+    """Three-segment scenario probabilities for the current segment.
+
+    Heuristic model estimates with disclosed evidence weights; the
+    leading scenario never overrides right-side confirmation gates.
+    """
+    state = assess_structure(small_bars, large_bias=bias)
+    rsi = wilder_rsi([b.close for b in small_bars])[-1]
+    volume_ratio = None
+    if volumes and len(volumes) >= 20:
+        recent = sum(volumes[-5:]) / 5
+        base = sum(volumes[-20:-5]) / 15
+        if base > 0:
+            volume_ratio = recent / base
+    assessment = scenario_probabilities(
+        state, large_bias=bias, rsi=rsi,
+        rsi_market="crypto" if market.startswith("crypto") else "stock",
+        gann_score=gann_score, volume_ratio=volume_ratio)
+    return assessment.to_dict()
 
 
 def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
@@ -183,7 +207,9 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             position=None,
             confidence={"score": 0, "evidence": [],
                         "meaning": "evidence tally, not a probability"},
-            blockers=("no confirmed 锚K/验K structure",))
+            blockers=("no confirmed 锚K/验K structure",),
+            scenario=_scenario_block(small_bars, bias, market, None),
+            right_side=None)
 
     setup = chosen.setup
     direction = "long" if setup.kind == "bottom" else "short"
@@ -270,8 +296,9 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
     score += round(window.score * 0.25)
     evidence.append(f"Gann confluence {window.label} ({window.score:g}/100)")
 
+    triggers = right_side_triggers(setup, small_bars)
     status = "blocked" if blockers else (
-        "actionable_plan" if setup.status == "triggered" else "watch")
+        "actionable_plan" if triggers["actionable_right_side"] else "watch")
     return TradePlan(
         symbol=symbol, market=market, direction=direction, status=status,
         entry_zone=zone, stop_price=stop, take_profit_ladder=ladder,
@@ -282,4 +309,6 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
         confidence={"score": min(100, score), "evidence": evidence,
                     "meaning": "evidence tally, not a probability; "
                                "no validated win rate exists for this setup"},
-        blockers=tuple(blockers))
+        blockers=tuple(blockers),
+        scenario=_scenario_block(small_bars, bias, market, window.score),
+        right_side=right_side_triggers(setup, small_bars))

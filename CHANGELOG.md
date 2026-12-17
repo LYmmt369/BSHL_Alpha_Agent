@@ -1,5 +1,26 @@
 # Changelog
 
+## 2.1.0
+
+- Core reframed around the author's definition: judge the probability
+  of the current three-segment structure (impulse, pullback,
+  continuation or failure) from the current K-line segment, pinpoint
+  swing extremes （锚K/守位/启位）, and position on the right side after
+  confirmation. Explicitly not mechanical/programmatic signal trading
+  and not left-side top/bottom prediction; backtest demoted to a
+  validation tool.
+- New `bshl/scenario.py`: three-segment state machine across
+  timeframes, competing scenario probabilities (continuation, deep
+  pullback then continuation, reversal, range) from disclosed evidence
+  weights summing to 1, right-side confirmation triggers
+  （验K close beyond 启位 + 回K retest holding), prediction logging and
+  Brier/calibration scoring. Probabilities are heuristic estimates,
+  not calibrated frequencies or guarantees.
+- `build_trade_plan` embeds the scenario assessment and trigger state;
+  `actionable_plan` now requires the right-side trigger.
+- README/SKILL repositioned; new
+  `references/scenario_structure.md`.
+
 ## 2.0.1
 
 - Documentation refinement: project introduction and methodology wording polished for clarity and consistency. No functional changes.
