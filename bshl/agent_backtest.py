@@ -16,6 +16,7 @@ import math
 import statistics
 
 from .fractal import aggregate_bars, multi_timeframe_setups
+from .patience import opportunity_stats
 from .risk import RiskLimits, liquidation_price, plan_position, tp_sl_ladder
 
 __all__ = ["AgentBacktestConfig", "run_agent_backtest", "walk_forward",
@@ -94,7 +95,9 @@ def run_agent_backtest(bars, config=AgentBacktestConfig()):
     slip = config.slippage_bps / 10000.0
     fee_rate = config.fee_bps / 10000.0
 
+    signal_indices = []
     for decision_index, direction, entry_ref, stop in _signals(bars, config):
+        signal_indices.append(decision_index)
         fill_index = decision_index + 1
         if fill_index <= open_until or fill_index >= len(bars):
             continue
@@ -177,6 +180,7 @@ def run_agent_backtest(bars, config=AgentBacktestConfig()):
             break
     return {"trades": trades, "final_equity": equity,
             "equity_curve": equity_curve,
+            "selectivity": opportunity_stats(len(bars), signal_indices),
             "metrics": metrics_report(trades, equity_curve, config)}
 
 
@@ -280,6 +284,8 @@ def walk_forward(bars, config=AgentBacktestConfig(), folds=4):
             "metrics": metrics_report(fold_trades,
                                       [config.equity, equity], config)})
     return {"folds": fold_results, "final_equity": equity,
+            "selectivity": opportunity_stats(
+                len(bars), [t["decision_index"] for t in pooled_trades]),
             "metrics": metrics_report(pooled_trades, curve, config),
             "note": "Fixed parameters across folds; stability check, "
                     "not parameter optimisation."}

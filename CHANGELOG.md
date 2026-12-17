@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.3.0
+
+- Patience gate (`bshl/patience.py`): WAIT is now the explicit default
+  decision of every trade plan. A setup qualifies only when confirmed
+  structure, right-side confirmation, timeframe alignment, scenario
+  conviction (supportive probability >= 0.60, margin over reversal
+  >= 0.20 by default) and risk gates all pass together. WAIT outputs
+  carry watch conditions with exact levels that would change the
+  decision. Most of the time there is no qualified opportunity, and
+  the plan now says so instead of dressing up a watch item.
+- Selectivity quantified: `opportunity_stats` (qualified setups per
+  100 bars, waiting time between setups) reported by agent backtest,
+  walk-forward and the calibration script.
+- Positioning: waiting after judgment, precise strikes at
+  high-certainty setups; explicitly not high-frequency trading, not
+  gambling, not luck. Patience principle added to the constitution;
+  waiting discipline section in the scenario reference.
+
 ## 2.2.0
 
 - Nested three-segment reading: outer segment 2/3 now carries an inner

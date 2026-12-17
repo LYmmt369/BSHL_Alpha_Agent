@@ -6,6 +6,13 @@ Any AI agent (or human) can drive BSHL through this module:
     plan = build_trade_plan(symbol=..., market=..., large_bars=...,
                             small_bars=..., equity=..., leverage=...)
 
+The default decision is WAIT: most of the time there is no qualified
+opportunity, and the plan says so with the watch conditions that
+would change it. Only when structure, right-side confirmation,
+timeframe alignment, scenario conviction and risk gates all pass
+together does a plan become actionable — a precise strike at a
+high-certainty setup, not high-frequency trading, not gambling.
+
 The output is a *plan*, never an order: direction, entry zone, stop
 （守位 guard）, take-profit ladder, invalidation, timeframe alignment, Gann
 time-window confluence, and a confidence block that lists its evidence
@@ -31,6 +38,7 @@ from .fractal import Bar, multi_timeframe_setups, wilder_rsi, rsi_zone
 from .gann import (cycle_windows_bars, gann_fan, reversal_window_score,
                    square_of_144_position, square_of_nine_angle)
 from .risk import RiskLimits, plan_position, tp_sl_ladder
+from .patience import QualificationThresholds, evaluate_patience
 from .scenario import assess_structure, right_side_triggers, scenario_probabilities
 
 __all__ = [
@@ -125,6 +133,8 @@ class TradePlan:
     position: dict | None
     confidence: dict             # evidence tally, not a probability
     blockers: tuple
+    decision: str = "WAIT"       # WAIT (default) | QUALIFIED
+    patience: dict = None        # patience-gate checks + watch conditions
     scenario: dict = None        # three-segment scenario probabilities
     right_side: dict = None      # confirmation trigger state
     levels: dict = None          # dual-display 锚K/守位/启位 + English
@@ -170,7 +180,8 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                      leverage=1.0, limits=RiskLimits(), atr_pct=None,
                      maintenance_margin_rate=0.005, contract_multiplier=1.0,
                      gann_price_per_bar=None, gann_square144_price_per_unit=None,
-                     entry_zone_fraction=0.002):
+                     entry_zone_fraction=0.002,
+                     thresholds=QualificationThresholds()):
     """Build one structured plan from multi-timeframe naked-K structure.
 
     Large timeframe sets direction; small timeframe 锚K (AnchorK)/验K (VerifyK)/回K (RetestK) refines
@@ -209,6 +220,13 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             confidence={"score": 0, "evidence": [],
                         "meaning": "evidence tally, not a probability"},
             blockers=("no confirmed 锚K (AnchorK)/验K (VerifyK) structure",),
+            decision="WAIT",
+            patience=evaluate_patience(
+                scenario=_scenario_block(small_bars, bias, market, None),
+                right_side=None, aligned=False,
+                blockers=("no confirmed structure",),
+                has_structure=False, direction="none",
+                thresholds=thresholds),
             scenario=_scenario_block(small_bars, bias, market, None),
             right_side=None,
             levels={"anchor": None, "guard": None, "ignition": None,
@@ -300,8 +318,17 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
     evidence.append(f"Gann confluence {window.label} ({window.score:g}/100)")
 
     triggers = right_side_triggers(setup, small_bars)
+    scenario = _scenario_block(small_bars, bias, market, window.score)
+    patience = evaluate_patience(
+        scenario=scenario, right_side=triggers,
+        aligned=chosen.aligned, blockers=tuple(blockers),
+        has_structure=True, direction=direction,
+        ignition_level=entry, guard_level=stop, thresholds=thresholds)
+    # WAIT is the default outcome of this method. actionable_plan is
+    # reserved for the rare setup where every patience gate passes
+    # together; anything less is watch/blocked with watch conditions.
     status = "blocked" if blockers else (
-        "actionable_plan" if triggers["actionable_right_side"] else "watch")
+        "actionable_plan" if patience["qualified"] else "watch")
     return TradePlan(
         symbol=symbol, market=market, direction=direction, status=status,
         entry_zone=zone, stop_price=stop, take_profit_ladder=ladder,
@@ -313,8 +340,9 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                     "meaning": "evidence tally, not a probability; "
                                "no validated win rate exists for this setup"},
         blockers=tuple(blockers),
-        scenario=_scenario_block(small_bars, bias, market, window.score),
-        right_side=right_side_triggers(setup, small_bars),
+        decision=patience["decision"], patience=patience,
+        scenario=scenario,
+        right_side=triggers,
         levels={"anchor_index": setup.anchor_index,
                 "anchor": "锚K (AnchorK)",
                 "guard": stop, "guard_label": "守位 (guard)",

@@ -1,6 +1,6 @@
 ---
 name: bshl-alpha
-description: Probabilistic three-segment structure judgement for right-side trading in any K-line market. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） across timeframes, and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
+description: Probabilistic three-segment structure judgement for right-side trading in any K-line market, built on waiting — most of the time there is no qualified opportunity and the correct decision is WAIT. Not high-frequency trading, not gambling, not luck; precise strikes at high-certainty setups only. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） across timeframes, and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
 ---
 
 # BSHL Alpha Agent
@@ -15,7 +15,14 @@ description: Probabilistic three-segment structure judgement for right-side trad
 2. Load closed OHLCV bars for a large and a small timeframe via
    `bshl.agent.load_ohlcv_csv` / `load_ohlcv_json` or an operator
    adapter. Never fabricate bars; never include the forming bar.
-3. Call `bshl.agent.build_trade_plan(...)`. Report the whole plan,
+3. Call `bshl.agent.build_trade_plan(...)`. Report the decision first:
+   WAIT is the default and the usual answer — most of the time there
+   is no qualified opportunity, and saying so with the watch
+   conditions (exact levels/evidence that would change it) is the
+   correct output, not a failure. Never talk a WAIT into a trade to
+   be helpful; never lower thresholds to manufacture activity. Only a
+   QUALIFIED decision (all patience gates pass together) is a strike
+   candidate. Then report the whole plan,
    starting with the three-segment state and scenario probabilities
    (leading scenario, evidence, confirmation triggers, invalidation),
    then:

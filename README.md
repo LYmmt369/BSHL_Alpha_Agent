@@ -3,11 +3,15 @@
 [![Verification](https://github.com/LYmmt369/BSHL_Alpha_Agent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/LYmmt369/BSHL_Alpha_Agent/actions/workflows/ci.yml)
 [English](#english) · [中文](#中文) · [Quickstart](QUICKSTART.md)
 
-**Any AI agent, any K-line market: judge the probability of the current
-three-segment structure (impulse → pullback → continuation or failure)
-from naked-K data, pinpoint swing extremes （锚K/守位/启位）, and position
-on the right side after confirmation — not mechanical signal trading,
-not left-side top/bottom guessing.**
+**判定之后是等待。** 一段周期内，大多数时候没有符合条件的交易机会——
+默认答案是 WAIT（等待）。Any AI agent, any K-line market: judge the
+probability of the current three-segment structure (impulse → pullback →
+continuation or failure) from naked-K data, pinpoint swing extremes
+（锚K/守位/启位）, then wait. Only when structure, right-side confirmation,
+timeframe alignment, scenario conviction and risk gates all pass together
+does BSHL call a precise strike at a high-certainty setup
+（高确定性精准击中）. Not high-frequency trading, not gambling, not luck,
+not mechanical signal trading, not left-side top/bottom guessing.
 
 ![BSHL — three-segment structure probability, right-side trading](assets/social-preview.png)
 
