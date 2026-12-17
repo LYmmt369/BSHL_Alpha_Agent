@@ -7,7 +7,7 @@ Any AI agent (or human) can drive BSHL through this module:
                             small_bars=..., equity=..., leverage=...)
 
 The output is a *plan*, never an order: direction, entry zone, stop
-（守位）, take-profit ladder, invalidation, timeframe alignment, Gann
+（守位 guard）, take-profit ladder, invalidation, timeframe alignment, Gann
 time-window confluence, and a confidence block that lists its evidence
 and what would change it. Confidence is an evidence tally, not a
 calibrated probability of profit; this repo has no validated win rate
@@ -116,8 +116,8 @@ class TradePlan:
     market: str
     direction: str               # long | short | none
     status: str                  # actionable_plan | watch | no_setup | blocked
-    entry_zone: tuple | None     # (low, high) around 启位
-    stop_price: float | None     # 守位
+    entry_zone: tuple | None     # (low, high) around 启位 (ignition)
+    stop_price: float | None     # 守位 (guard)
     take_profit_ladder: tuple
     invalidation: str
     timeframe_alignment: dict
@@ -127,6 +127,7 @@ class TradePlan:
     blockers: tuple
     scenario: dict = None        # three-segment scenario probabilities
     right_side: dict = None      # confirmation trigger state
+    levels: dict = None          # dual-display 锚K/守位/启位 + English
     disclaimer: str = ("Plan only, not an order and not financial advice. "
                        "No win rate is claimed; confidence is an evidence "
                        "tally, not a probability of profit.")
@@ -172,11 +173,11 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                      entry_zone_fraction=0.002):
     """Build one structured plan from multi-timeframe naked-K structure.
 
-    Large timeframe sets direction; small timeframe 锚K/验K/回K refines
-    entry （启位） and stop （守位）. Gann confluence is measured from the
-    small-timeframe 锚K: bar-count cycles to the latest bar, fan-line
+    Large timeframe sets direction; small timeframe 锚K (AnchorK)/验K (VerifyK)/回K (RetestK) refines
+    entry （启位 (ignition)） and stop （守位 guard）. Gann confluence is measured from the
+    small-timeframe 锚K (AnchorK): bar-count cycles to the latest bar, fan-line
     proximity (only when the caller supplies scaling), Square-of-Nine
-    angle from 锚K extreme to latest close. Risk sizing and blockers
+    angle from 锚K (AnchorK) extreme to latest close. Risk sizing and blockers
     come from bshl.risk. A plan with blockers is returned as blocked,
     never quietly resized into compliance.
     """
@@ -207,9 +208,11 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             position=None,
             confidence={"score": 0, "evidence": [],
                         "meaning": "evidence tally, not a probability"},
-            blockers=("no confirmed 锚K/验K structure",),
+            blockers=("no confirmed 锚K (AnchorK)/验K (VerifyK) structure",),
             scenario=_scenario_block(small_bars, bias, market, None),
-            right_side=None)
+            right_side=None,
+            levels={"anchor": None, "guard": None, "ignition": None,
+                    "labels": "锚K AnchorK / 守位 guard / 启位 ignition"})
 
     setup = chosen.setup
     direction = "long" if setup.kind == "bottom" else "short"
@@ -219,7 +222,7 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             entry * (1 + entry_zone_fraction))
     ladder = tuple(tp_sl_ladder(entry, stop, direction))
 
-    # Gann confluence from the 锚K.
+    # Gann confluence from the 锚K (AnchorK).
     latest_index = len(small_bars) - 1
     latest_close = small_bars[-1].close
     hits = cycle_windows_bars(setup.anchor_index, latest_index)
@@ -276,11 +279,11 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
 
     # Evidence tally: structure, alignment, RSI zone, Gann confluence.
     evidence = [f"{setup.kind} structure {setup.status} "
-                f"(锚K bar {setup.anchor_index}, 验K bar {setup.verify_index})"]
+                f"(锚K (AnchorK) bar {setup.anchor_index}, 验K (VerifyK) bar {setup.verify_index})"]
     score = 30
     if setup.status == "triggered":
         score += 15
-        evidence.append("回K retest of 启位 already printed")
+        evidence.append("回K (RetestK) retest of 启位 (ignition) already printed")
     if chosen.aligned:
         score += 20
         evidence.append("aligned with larger-timeframe bias")
@@ -302,7 +305,7 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
     return TradePlan(
         symbol=symbol, market=market, direction=direction, status=status,
         entry_zone=zone, stop_price=stop, take_profit_ladder=ladder,
-        invalidation=(f"close beyond 守位 {stop:g} invalidates the "
+        invalidation=(f"close beyond 守位 (guard) {stop:g} invalidates the "
                       f"{setup.kind} swing structure"),
         timeframe_alignment=alignment, gann_confluence=gann,
         position=asdict(position),
@@ -311,4 +314,12 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                                "no validated win rate exists for this setup"},
         blockers=tuple(blockers),
         scenario=_scenario_block(small_bars, bias, market, window.score),
-        right_side=right_side_triggers(setup, small_bars))
+        right_side=right_side_triggers(setup, small_bars),
+        levels={"anchor_index": setup.anchor_index,
+                "anchor": "锚K (AnchorK)",
+                "guard": stop, "guard_label": "守位 (guard)",
+                "ignition": entry, "ignition_label": "启位 (ignition)",
+                "verify_index": setup.verify_index,
+                "verify_label": "验K (VerifyK)",
+                "retest_index": setup.retest_index,
+                "retest_label": "回K (RetestK)"})

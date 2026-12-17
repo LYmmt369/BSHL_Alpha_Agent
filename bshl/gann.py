@@ -454,7 +454,7 @@ def reversal_window_score(*, cycle_hits=(), angle_distance_pct=None,
                 f"Square-of-144 {side} side on a division (+8)")
     if fractal_confirmed:
         score += 10.0
-        evidence.append("swing structure confirmed （验K) (+10)")
+        evidence.append("swing structure confirmed 验K (VerifyK) (+10)")
     if timeframe_aligned:
         score += 10.0
         evidence.append("larger-timeframe alignment (+10)")

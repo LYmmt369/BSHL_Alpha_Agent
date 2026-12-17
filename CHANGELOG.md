@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.2.0
+
+- Nested three-segment reading: outer segment 2/3 now carries an inner
+  structure assessment (phase, direction, relation, offset indices).
+- Dual-display levels in plan output: 锚K AnchorK / 守位 guard /
+  启位 ignition / 验K VerifyK / 回K RetestK.
+- Calibration walk-forward script and protocol with first published
+  Brier measurement on Binance public data (docs/CALIBRATION.md).
+- Real plan-output example (examples/plan_output.md/.json); README
+  capability table condensed for mobile reading.
+- Commercial boundary and support pages (docs/COMMERCIAL.md,
+  SUPPORT.md): MIT scope, honest paid-offering shapes, no return
+  promises.
+
 ## 2.1.3
 
 - Windows compatibility: explicit UTF-8 encoding on all text file

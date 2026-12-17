@@ -4,7 +4,7 @@ Core definition (owner, distilled from the author's hands-on trading
 experience and lessons learned): from the *current* K-line segment, judge
 the probability of a three-segment structure — segment 1 impulse,
 segment 2 pullback, segment 3 continuation or failure — then pinpoint
-the swing lowest/highest points （锚K/守位/启位） to set entry/exit
+the swing lowest/highest points （锚K AnchorK / 守位 guard / 启位 ignition） to set entry/exit
 positions. The larger timeframe supplies segment context; the smaller
 timeframe pinpoints extremes.
 
@@ -12,8 +12,8 @@ This is deliberately NOT mechanical, programmatic signal trading and not
 rigid formula-fitting: the output is competing scenarios for the probable
 future path, each with its evidence, the right-side confirmation trigger
 that would upgrade it, and the price action that would invalidate it.
-Action is right-side only: wait for structure confirmation （验K close
-beyond 启位， then 回K retest holding) before positioning inside the
+Action is right-side only: wait for structure confirmation （验K (VerifyK) close
+beyond 启位 (ignition)， then 回K (RetestK) retest holding) before positioning inside the
 confirmed structure. It never claims to predict exact tops or bottoms
 (left-side guessing), and backtests are a validation tool for the
 reading, not the product.
@@ -73,11 +73,13 @@ class StructureState:
     direction: str         # long | short | none (impulse direction)
     segments: tuple        # tuple[Segment, ...]
     retracement: float | None   # segment2 depth / segment1 length
-    anchor_index: int | None    # 锚K of the governing extreme
-    guard_level: float | None   # 守位
-    ignition_level: float | None  # 启位
+    anchor_index: int | None    # 锚K (AnchorK) of the governing extreme
+    guard_level: float | None   # 守位 (guard)
+    ignition_level: float | None  # 启位 (ignition)
     evidence: tuple
     transitions: tuple     # what evidence moves the state next
+    inner: dict | None = None  # nested three-segment reading inside
+                               # outer segment 2/3 (see assess_structure)
 
 
 @dataclass(frozen=True)
@@ -139,7 +141,7 @@ def _swings(bars):
     return out
 
 
-def assess_structure(bars, *, large_bias="none"):
+def assess_structure(bars, *, large_bias="none", _depth=0):
     """Read the current three-segment state from closed bars.
 
     The last completed impulse (swing A -> swing B) and the move since B
@@ -163,7 +165,7 @@ def assess_structure(bars, *, large_bias="none"):
             ignition_level=None,
             evidence=("fewer than two alternating swing extremes; "
                       "no three-segment structure to judge",),
-            transitions=("a confirmed 锚K/验K pair establishes segment 1",))
+            transitions=("a confirmed 锚K (AnchorK)/验K (VerifyK) pair establishes segment 1",))
 
     # Governing impulse = largest-amplitude recent swing pair; smaller
     # later swings are segment 2/3 detail inside it, not a new structure.
@@ -195,7 +197,7 @@ def assess_structure(bars, *, large_bias="none"):
             f"({'aligned' if large_bias == direction else 'opposing'} "
             "with segment 1)")
 
-    # Governing 锚K: origin extreme of the impulse for long/short context.
+    # Governing 锚K (AnchorK): origin extreme of the impulse for long/short context.
     anchor_index = a_idx
     guard = a_price
     ignition = bars[a_idx].high if up else bars[a_idx].low
@@ -208,7 +210,7 @@ def assess_structure(bars, *, large_bias="none"):
                             c_idx, latest, c_price, close, close))
         evidence.append(f"close {close:g} broke segment origin {a_price:g}; "
                         "three-segment continuation structure failed")
-        transitions = ("a new opposite 锚K/验K pair starts a fresh "
+        transitions = ("a new opposite 锚K (AnchorK)/验K (VerifyK) pair starts a fresh "
                        "segment 1 in the reversal direction",)
     elif beyond_impulse_end and retracement is not None and retracement >= 0.236:
         phase = "segment3_continuation"
@@ -228,9 +230,9 @@ def assess_structure(bars, *, large_bias="none"):
                                    b_idx, c_idx, b_price, c_price, c_price))
         evidence.append(f"segment 2 pullback retraced {retracement:.1%} of "
                         "segment 1; origin still holding")
-        transitions = (f"验K-style close beyond {b_price:g} upgrades to "
+        transitions = (f"验K (VerifyK)-style close beyond {b_price:g} upgrades to "
                        "segment 3 continuation",
-                       f"close beyond origin {a_price:g} （守位） marks "
+                       f"close beyond origin {a_price:g} （守位 (guard)） marks "
                        "segment 3 failure / reversal")
     else:
         phase = "segment1_impulse"
@@ -240,11 +242,59 @@ def assess_structure(bars, *, large_bias="none"):
         transitions = ("an orderly retracement >=23.6% opens segment 2; "
                        "chasing here is left-side, wait for the pullback",)
 
+    inner = None
+    if _depth == 0 and phase in ("segment2_pullback",
+                                 "segment3_continuation",
+                                 "segment3_failure") and b_idx >= 1 \
+            and len(bars) - (b_idx - 1) >= 8:
+        # Nested reading: the outer segment 2/3 move subdivides into its
+        # own three segments. Slice from just before the outer impulse
+        # end so the inner governing impulse is the segment-2 leg, not
+        # the outer segment 1. One level only; deeper nesting is read by
+        # switching timeframe, per the method.
+        offset = b_idx - 1
+        inner_state = assess_structure(bars[offset:], large_bias=direction,
+                                       _depth=1)
+        inner_amp = (abs(inner_state.segments[0].end_price
+                         - inner_state.segments[0].start_price)
+                     if inner_state.segments else 0.0)
+        if (inner_state.phase != "no_structure"
+                and 0 < inner_amp < impulse_len):
+            inner = {
+                "phase": inner_state.phase,
+                "direction": inner_state.direction,
+                "relation": ("aligned" if inner_state.direction == direction
+                             else "opposing"),
+                "retracement": inner_state.retracement,
+                "anchor_index": (inner_state.anchor_index + offset
+                                 if inner_state.anchor_index is not None
+                                 else None),
+                "guard_level": inner_state.guard_level,
+                "ignition_level": inner_state.ignition_level,
+                "segments": [
+                    {"number": s.number, "role": s.role,
+                     "direction": s.direction,
+                     "start_index": s.start_index + offset,
+                     "end_index": s.end_index + offset,
+                     "start_price": s.start_price,
+                     "end_price": s.end_price,
+                     "extreme_price": s.extreme_price}
+                    for s in inner_state.segments],
+                "evidence": list(inner_state.evidence),
+                "meaning": ("nested three-segment reading inside outer "
+                            f"{phase}; inner direction "
+                            f"{inner_state.direction} vs outer {direction}"),
+            }
+            evidence.append(
+                f"nested inner structure: {inner_state.phase} "
+                f"({inner['relation']} with outer direction)")
+
     return StructureState(
         phase=phase, direction=direction, segments=segments,
         retracement=retracement, anchor_index=anchor_index,
         guard_level=guard, ignition_level=ignition,
-        evidence=tuple(evidence), transitions=tuple(transitions))
+        evidence=tuple(evidence), transitions=tuple(transitions),
+        inner=inner)
 
 
 # Disclosed priors per phase (log-weights). Heuristic starting points from
@@ -281,7 +331,7 @@ def scenario_probabilities(state, *, large_bias="none", rsi=None,
     impulse +0.3 reversal, divergence +0.4 reversal; Gann reversal-window
     tally scaled to at most ±0.4 toward reversal; volume expansion on
     the pullback (ratio >1.2) +0.3 reversal, contraction (<0.8) +0.3
-    continuation; broken 守位 +0.8 reversal. Softmax-normalised to sum
+    continuation; broken 守位 (guard) +0.8 reversal. Softmax-normalised to sum
     to 1. These are model estimates to be calibration-tracked, never
     guarantees.
     """
@@ -382,7 +432,7 @@ def scenario_probabilities(state, *, large_bias="none", rsi=None,
     if not guard_intact:
         weights["reversal"] += 0.8
         weights["continuation"] -= 0.5
-        notes["reversal"].append("守位 broken (+0.8)")
+        notes["reversal"].append("守位 (guard) broken (+0.8)")
 
     peak = max(weights.values())
     raw = {k: math.exp(v - peak) for k, v in weights.items()}
@@ -393,33 +443,33 @@ def scenario_probabilities(state, *, large_bias="none", rsi=None,
     seg_end = state.segments[0].end_price if state.segments else None
     triggers = {
         "continuation": (
-            f"right-side: 验K close beyond segment 1 end {seg_end:g}, "
-            "then 回K retest holding 启位" if seg_end is not None else
-            "right-side: confirmed 锚K/验K in impulse direction"),
+            f"right-side: 验K (VerifyK) close beyond segment 1 end {seg_end:g}, "
+            "then 回K (RetestK) retest holding 启位 (ignition)" if seg_end is not None else
+            "right-side: confirmed 锚K (AnchorK)/验K (VerifyK) in impulse direction"),
         "deep_pullback_then_continuation": (
             "right-side: pullback reaches 61.8–78.6% zone, prints a "
-            "smaller-timeframe 锚K, 验K closes back beyond its 启位"),
+            "smaller-timeframe 锚K (AnchorK), 验K (VerifyK) closes back beyond its 启位 (ignition)"),
         "reversal": (
-            f"right-side: close beyond 守位 {guard:g} plus opposite "
-            "锚K/验K confirmation" if guard is not None else
-            "right-side: opposite 锚K/验K confirmation"),
+            f"right-side: close beyond 守位 (guard) {guard:g} plus opposite "
+            "锚K (AnchorK)/验K (VerifyK) confirmation" if guard is not None else
+            "right-side: opposite 锚K (AnchorK)/验K (VerifyK) confirmation"),
         "range": "right-side: repeated failure at both segment extremes "
                  "without a confirming close",
     }
     invalidations = {
-        "continuation": (f"close beyond 守位 {guard:g}" if guard is not None
+        "continuation": (f"close beyond 守位 (guard) {guard:g}" if guard is not None
                          else "structure origin breaks"),
         "deep_pullback_then_continuation": (
-            f"close beyond 守位 {guard:g} without recovery"
+            f"close beyond 守位 (guard) {guard:g} without recovery"
             if guard is not None else "pullback breaks structure origin"),
         "reversal": "close back beyond segment 1 end in impulse direction",
-        "range": "confirming close beyond either range extreme （验K）",
+        "range": "confirming close beyond either range extreme （验K (VerifyK)）",
     }
     actions = {
         "continuation": "position only after confirmation trigger; "
-                        "stop at 守位， exits at segment extremes",
+                        "stop at 守位 (guard)， exits at segment extremes",
         "deep_pullback_then_continuation": "wait for the deep zone and "
-                        "its own 验K; no catching the fall (left-side)",
+                        "its own 验K (VerifyK); no catching the fall (left-side)",
         "reversal": "exit/hedge impulse-direction exposure on trigger; "
                     "reverse only after opposite confirmation",
         "range": "stand aside or trade extremes only with confirmation; "
@@ -438,10 +488,10 @@ def scenario_probabilities(state, *, large_bias="none", rsi=None,
 
 
 def right_side_triggers(setup, bars):
-    """Right-side confirmation state for one 锚K/验K/回K setup.
+    """Right-side confirmation state for one 锚K (AnchorK)/验K (VerifyK)/回K (RetestK) setup.
 
-    Actionable only when BOTH have printed: 验K closed beyond 启位 AND
-    回K retraced to 启位 and held (its close back on the impulse side).
+    Actionable only when BOTH have printed: 验K (VerifyK) closed beyond 启位 (ignition) AND
+    回K (RetestK) retraced to 启位 (ignition) and held (its close back on the impulse side).
     A setup that is merely pending/confirmed is a watch item — entering
     before confirmation is left-side guessing, which this method refuses.
     """

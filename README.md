@@ -104,24 +104,50 @@ All bundled data, calendars and evidence are fictional.
 
 ### What works
 
-| Capability | Implemented boundary |
-|---|---|
-| [Daily CSV contract](docs/DATA_CONTRACT.md) | Source, timezone, adjustment, availability and declared sessions; invalid input fails |
-| Deterministic structure | MA20/50, Wilder ATR14, confirmed pivots, completed parent weeks, breakout/pullback/overheat/breakdown |
-| [Swing structure](references/structure_rules.md) | 锚K/验K/回K low-entry/high-exit swing structures, Wilder RSI with stock/crypto zones, staged-sizing arithmetic on closed bars |
-| Research and risk cards | Human-supplied evidence/scores; unknown checks, missing stops and kill switches block readiness |
-| [Event simulation](docs/BACKTEST.md) | US/USD daily stock/ETF cash profile, next-open fills, exits, bilateral costs, baseline and fixed splits |
-| [Local journal](docs/WORKSPACE.md) | Immutable snapshots, watchlist changes, calendar reviews, user choices, outcome review, export and restore |
-| Candidate comparison | Same split, complete reports, human holdout approval; no automatic runtime changes |
-| [Agent trade plans](docs/AGENT_ARCHITECTURE.md) | Market-agnostic OHLCV contract; structured plan with entry zone, stop, TP ladder, invalidation, evidence tally |
-| [Scenario probabilities](references/scenario_structure.md) | Three-segment state machine; continuation / deep-pullback / reversal / range scenarios with disclosed evidence weights, right-side triggers, prediction logging and Brier calibration |
-| [Gann time-space](references/gann_system.md) | Angles/fan, Square of Nine, Square of 144, eighths, time cycles, anniversaries, squaring, confluence tally (heuristic, evidence stated) |
-| [Risk & leverage](docs/RISK_AND_LEVERAGE.md) | Spot/contract sizing, liquidation estimates, volatility leverage caps, portfolio heat, cost model |
-| Execution | Paper venue bundled; live only via operator adapter behind dry-run/kill-switch/confirmation gates |
-| Agent backtest | Prefix-only signals, fees/slippage/funding, liquidation simulation, walk-forward, sample-size warnings |
-| Platform adapters | Universal capability-declared adapter contract (`bshl/platform.py`): any exchange/broker, generic REST spec, CCXT-style mapping; no venue lock-in |
-| Real-data report | [docs/BACKTEST_REPORT.md](docs/BACKTEST_REPORT.md): Binance public BTC/ETH daily+4h backtests, negative results published as-is |
-| [Share card](docs/SHARING.md) | Portable SVG retains identity, time, data mode, rules, source and invalidation |
+- **Structure reading** — multi-timeframe naked-K, low-entry/high-exit
+  swing structures （锚K AnchorK / 验K VerifyK / 回K RetestK, 守位 guard,
+  启位 ignition), nested inner three-segment reading inside outer
+  segment 2/3, Wilder RSI zones, staged-sizing arithmetic.
+  [Rules](references/structure_rules.md)
+- **Scenario probabilities** — three-segment state machine;
+  continuation / deep-pullback / reversal / range with disclosed
+  evidence weights, right-side triggers, prediction logging and Brier
+  calibration. [Reference](references/scenario_structure.md) ·
+  [Calibration](docs/CALIBRATION.md)
+- **Agent trade plans** — market-agnostic OHLCV contract, structured
+  plan with dual-display levels, entry zone, stop, TP ladder,
+  invalidation, evidence tally. [Architecture](docs/AGENT_ARCHITECTURE.md) ·
+  [Real output example](examples/plan_output.md)
+- **Gann time-space** — angles/fan, Square of Nine, Square of 144,
+  eighths, time cycles, anniversaries, squaring; heuristic confluence
+  tally with evidence stated. [Reference](references/gann_system.md)
+- **Risk, leverage, execution** — spot/contract sizing, liquidation
+  estimates, volatility leverage caps, portfolio heat, cost model;
+  paper venue bundled, live only via operator adapter behind
+  dry-run/kill-switch/confirmation gates.
+  [Risk & leverage](docs/RISK_AND_LEVERAGE.md)
+- **Validation** — event simulation and agent backtest (prefix-only
+  signals, fees/slippage/funding, liquidation simulation,
+  walk-forward), universal platform-adapter contract, and a published
+  real-data report with negative results as-is.
+  [Backtest report](docs/BACKTEST_REPORT.md) ·
+  [Adapters](docs/ADAPTERS.md)
+- **Research workflow** — daily CSV contract, evidence/risk cards,
+  local journal, candidate comparison, share cards.
+  [Data contract](docs/DATA_CONTRACT.md) · [Workspace](docs/WORKSPACE.md)
+
+### Real output, in 20 seconds
+
+From synthetic bars, `build_trade_plan` returns (full JSON in
+[examples/plan_output.json](examples/plan_output.json)):
+
+```text
+status: watch · direction: long · stop 守位 (guard): 119.5
+phase: segment3_continuation · leading: continuation 67%
+right-side actionable: False — watch only, confirmation incomplete
+```
+
+Watch, not actionable, is the point: no confirmation, no entry.
 
 No live data adapter, broker connection or credential storage ships in
 this repo; live execution is an interface the operator implements and
@@ -184,4 +210,4 @@ and [Contributing](CONTRIBUTING.md).
 与复盘。真实行情接口、券商下单、后台盯盘和收益优势均未验收。结构判断适用于任何 K 线市场（股票、加密现货与合约、外汇、商品）；
 日线研究卡与事件模拟仍以美股/ETF 现金口径为已验证边界，其他资产需独立适配与验证。
 
-MIT License · [Security](SECURITY.md) · [About](ABOUT.md)
+MIT License · [Security](SECURITY.md) · [Support](SUPPORT.md) · [Commercial](docs/COMMERCIAL.md) · [About](ABOUT.md)
