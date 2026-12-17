@@ -36,7 +36,7 @@ broker, forex venue — integrates through one contract:
 - CCXT-style unified mapping: `CCXT_METHOD_MAP` documents how a
   CCXT-like client's `fetch_ohlcv`/`create_order`/... map onto this
   contract; `normalize_ccxt_ohlcv` converts its row format (also the
-  Binance public-klines shape) into `fractal.Bar` lists. BSHL depends
+  Binance public-klines shape) into `Bar` lists. BSHL depends
   on no unified library.
 - `normalize_symbol` canonicalises `BTCUSDT` / `eth-usd` / `SOL/USDT`
   to `BASE/QUOTE`, refusing ambiguous concatenations.

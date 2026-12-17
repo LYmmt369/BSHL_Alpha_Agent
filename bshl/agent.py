@@ -87,7 +87,7 @@ def _validate_series(bars):
 def load_ohlcv_csv(text):
     """Parse CSV text with header timestamp,open,high,low,close[,volume].
 
-    Returns fractal.Bar list (closed bars only — the caller must not
+    Returns Bar list (closed bars only — the caller must not
     include the still-forming bar). Raises on malformed or unsorted data
     instead of silently repairing it.
     """
@@ -202,7 +202,7 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             symbol=symbol, market=market, direction="none",
             status="no_setup", entry_zone=None, stop_price=None,
             take_profit_ladder=(),
-            invalidation="no confirmed fractal structure on either timeframe",
+            invalidation="no confirmed swing structure on either timeframe",
             timeframe_alignment=alignment, gann_confluence={},
             position=None,
             confidence={"score": 0, "evidence": [],
@@ -275,7 +275,7 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
         blockers.append("reward/risk below configured minimum")
 
     # Evidence tally: structure, alignment, RSI zone, Gann confluence.
-    evidence = [f"{setup.kind} fractal {setup.status} "
+    evidence = [f"{setup.kind} structure {setup.status} "
                 f"(锚K bar {setup.anchor_index}, 验K bar {setup.verify_index})"]
     score = 30
     if setup.status == "triggered":
@@ -303,7 +303,7 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
         symbol=symbol, market=market, direction=direction, status=status,
         entry_zone=zone, stop_price=stop, take_profit_ladder=ladder,
         invalidation=(f"close beyond 守位 {stop:g} invalidates the "
-                      f"{setup.kind} fractal structure"),
+                      f"{setup.kind} swing structure"),
         timeframe_alignment=alignment, gann_confluence=gann,
         position=asdict(position),
         confidence={"score": min(100, score), "evidence": evidence,

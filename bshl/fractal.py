@@ -1,4 +1,4 @@
-"""Top/bottom fractal (顶底分型) structure rules from the source methodology.
+"""Low-entry/high-exit swing structure （低进高出结构） rules from the author's practical system.
 
 Faithful, deterministic implementation of the 锚K/验K/回K definitions in
 the author's hands-on trading experience and lessons learned. Notation used throughout:
@@ -9,12 +9,12 @@ the author's hands-on trading experience and lessons learned. Notation used thro
     守位 Guard     stop/invalidation level (identifier ``guard``)
     启位 Ignition  entry/trigger level (identifier ``ignition``)
 
-Bottom fractal (底分型, long setup)
+Structure-low setup (结构低点, long setup)
     锚K = the lowest bar of a swing; 守位 = 锚K.low, 启位 = 锚K.high.
     验K = first later bar whose close is above 启位 (confirmation).
     回K = first bar after 验K that retraces to 启位
           (entry level = 启位, stop = 守位).
-Top fractal (顶分型, short/exit setup) is the mirror image:
+Structure-high setup (结构高点, short/exit setup) is the mirror image:
     锚K = the highest bar of a swing; 守位 = 锚K.high, 启位 = 锚K.low.
     验K = first later bar whose close is below 启位.
     回K = first bar after 验K that retraces up to 启位
@@ -29,7 +29,7 @@ are only the mechanical 锚K-candidate detector, not the final definition; use
 
 This module only *measures* structure on closed bars supplied by the caller.
 It places no orders, forecasts no returns, and a detected setup is not a
-recommendation. See references/fractal_structure_rules.md for the full
+recommendation. See references/structure_rules.md for the full
 methodology, its limits, and the not-financial-advice disclaimer.
 """
 
@@ -184,12 +184,12 @@ def _build(bars, kind):
 
 
 def find_bottom_fractals(bars):
-    """All bottom-fractal setups, oldest first. Unconfirmed ones included."""
+    """All structure-low setups, oldest first. Unconfirmed ones included."""
     return _build(_validate_bars(bars), "bottom")
 
 
 def find_top_fractals(bars):
-    """All top-fractal setups, oldest first. Unconfirmed ones included."""
+    """All structure-high setups, oldest first. Unconfirmed ones included."""
     return _build(_validate_bars(bars), "top")
 
 
@@ -354,8 +354,8 @@ def hammer_shadow(bar):
 def prior_fractal_levels(bars, price):
     """Prior fractal 守位 (Guard) levels relative to price.
 
-    Returns 守位 prices of earlier top fractals below ``price`` (downtrend
-    entry references) and bottom fractals above ``price`` (uptrend exit
+    Returns 守位 prices of earlier structure-high setups below ``price`` (downtrend
+    entry references) and structure-low setups above ``price`` (uptrend exit
     references), nearest first.
     """
     if isinstance(price, bool) or not isinstance(price, (int, float)) or not math.isfinite(price):

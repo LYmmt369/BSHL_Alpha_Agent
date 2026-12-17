@@ -130,7 +130,7 @@ class PlatformAdapter(Protocol):
 
     def fetch_ohlcv(self, symbol: str, timeframe: str,
                     limit: int) -> list:
-        """Return list[fractal.Bar] of closed bars, oldest first."""
+        """Return list[Bar] of closed bars, oldest first."""
         ...
 
     def fetch_ticker(self, symbol: str) -> dict:
@@ -222,7 +222,7 @@ def normalize_symbol(symbol):
 
 def normalize_ccxt_ohlcv(rows):
     """CCXT-style rows [[ts_ms, open, high, low, close, volume], ...]
-    (also Binance public klines shape) -> list[fractal.Bar].
+    (also Binance public klines shape) -> list[Bar].
 
     Timestamps become ISO-8601 UTC strings. Rows must be strictly
     increasing; malformed rows raise. The caller must drop the

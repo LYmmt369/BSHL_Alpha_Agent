@@ -14,7 +14,7 @@ refetching; results will drift as new bars arrive.
 ## Setup (frozen before the run, not tuned afterwards)
 
 - Strategy: `bshl.agent_backtest` — 回K-triggered, larger-timeframe
-  aligned multi-timeframe fractal setups; prefix-only signals,
+  aligned multi-timeframe swing-structure setups; prefix-only signals,
   next-bar-open fills; single position at a time.
 - Daily bars: large timeframe = 5 daily bars. 4h bars: large
   timeframe = 6×4h (one day).

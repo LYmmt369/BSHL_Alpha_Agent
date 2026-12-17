@@ -19,7 +19,7 @@ Implemented, computable pieces:
   - Price-time squaring check: whether a price move equals elapsed time
     in the caller's scaled units （时空平衡）.
   - Reversal-window confluence scoring combining cycle hits, angle
-    proximity and Square-of-Nine proximity with fractal structure state
+    proximity and Square-of-Nine proximity with swing structure state
     supplied by the caller. Heuristic, labelled as such.
 """
 
@@ -397,7 +397,7 @@ def reversal_window_score(*, cycle_hits=(), angle_distance_pct=None,
     of a cardinal/diagonal 15 (within 12: 8), Square-of-144 price-time
     division confluence 15 (one side only: 8; a 144 time division that
     merely repeats a 144 cycle hit earns the one-side rate, de-duplicated
-    by family), confirmed fractal structure 10, larger-timeframe
+    by family), confirmed swing structure 10, larger-timeframe
     alignment 10. The label bands are heuristic.
     Nothing here has been validated as a reversal predictor by this repo.
     """
@@ -454,7 +454,7 @@ def reversal_window_score(*, cycle_hits=(), angle_distance_pct=None,
                 f"Square-of-144 {side} side on a division (+8)")
     if fractal_confirmed:
         score += 10.0
-        evidence.append("fractal structure confirmed （验K) (+10)")
+        evidence.append("swing structure confirmed （验K) (+10)")
     if timeframe_aligned:
         score += 10.0
         evidence.append("larger-timeframe alignment (+10)")
