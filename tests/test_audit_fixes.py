@@ -21,7 +21,7 @@ class AuditFixTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             AlphaThesisScorer().score_from_dict({})
     def test_relabelled_mock_card_rejected(self):
-        card = json.loads(Path("examples/current/breakout/card.json").read_text())
+        card = json.loads(Path("examples/current/breakout/card.json").read_text(encoding="utf-8"))
         forged = copy.deepcopy(card)
         forged.update(is_mock=False, data_mode="csv",
                       final_status="Trade Ready", blockers=[])

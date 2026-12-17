@@ -4,11 +4,11 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bshl-alpha"
-version = "2.1.2"
-description = "Automated trading Agent framework: multi-timeframe naked-K structure, Gann time-space confluence, risk engine, paper execution and gated live adapter interface"
+version = "2.1.3"
+description = "Three-segment structure probability judgement for right-side trading in any K-line market: an Agent framework any AI can call, with Gann time-space confluence, risk engine and gated paper/live execution"
 readme = "README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
 dependencies = ["tzdata>=2024.1; sys_platform == 'win32'"]
 
 [project.optional-dependencies]

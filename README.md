@@ -69,8 +69,9 @@ gates below.
 
 ### A 30-second offline demo after installation
 
-Python 3.10+, an isolated environment, and no API keys. Windows installation
-includes `tzdata` for exchange timezones.
+Python 3.10+, Git, an isolated environment, and no API keys. Windows installation
+includes `tzdata` for exchange timezones. First run downloads the dev
+dependencies (jsonschema, PyYAML) from PyPI; the demo itself is offline.
 
 ```shell
 git clone https://github.com/LYmmt369/BSHL_Alpha_Agent.git
@@ -131,10 +132,14 @@ Imported data remains user-supplied and needs independent checking.
 
 ### Verify
 
+Use the venv interpreter from the demo step above (`.venv/bin/python`
+on Linux/macOS, `.venv/Scripts/python` on Windows), or activate the
+venv first:
+
 ```shell
-python -m unittest discover -s tests -v
-python scripts/check_repository.py
-python scripts/validate_examples.py
+.venv/bin/python -m unittest discover -s tests -v
+.venv/bin/python scripts/check_repository.py
+.venv/bin/python scripts/validate_examples.py
 ```
 
 CI runs Windows, Linux and macOS on Python 3.10 and 3.13. Tests verify
@@ -149,7 +154,7 @@ and [Contributing](CONTRIBUTING.md).
 也不是左侧猜顶猜底。每次判断都说清：依据是什么、什么触发确认、
 什么变化会让它失效。
 
-> **不构成投资建议。** BSHL 是研究与复盘工具，不下单、不预测收益，
+> **不构成投资建议。** BSHL 是研究与复盘工具，默认不下单（实盘仅经操作者适配器与硬门控）、不预测收益，
 > 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
 
 结构方法源自作者多年实操经验与教训的沉淀，规则整理见

@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.1.3
+
+- Windows compatibility: explicit UTF-8 encoding on all text file
+  reads/writes in tests and scripts (Windows CI was red on Chinese
+  example data under the default codepage).
+- First-user fixes: QUICKSTART analyze example now runs on bundled
+  synthetic data; venv activation and interpreter guidance made
+  explicit; package description aligned with the right-side
+  structure-probability positioning; Chinese disclaimer aligned with
+  the gated live-adapter boundary.
+
 ## 2.1.2
 
 - Project renamed to BSHL Alpha Agent (`BSHL_Alpha_Agent`): the

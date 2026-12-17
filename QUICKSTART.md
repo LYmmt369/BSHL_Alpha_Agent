@@ -22,19 +22,23 @@ Windows PowerShell: `.venv\Scripts\python -m pip install -e ".[dev]"`.
 Linux/macOS: `.venv/bin/python -m pip install -e ".[dev]"`.
 Use that same interpreter for verification. Schema tests explicitly report a skip if the optional validator is absent.
 
+Activate the environment first (Linux/macOS: `source .venv/bin/activate`;
+Windows PowerShell: `.venv\Scripts\Activate.ps1`), then:
+
 ```shell
 python -m bshl demo --scenario breakout --output outputs/demo
 python -m unittest discover -s tests -v
 python scripts/check_repository.py
-```
+``` The demo writes `card.md` and `card.json`. A synthetic breakout can report `simulation_status: Trade Ready`, but its real `final_status` remains `Research Only`. Try `--scenario no-stop` and `--scenario overheated` to see blockers.
 
-Replace `python` with the environment interpreter, or activate the environment first. The demo writes `card.md` and `card.json`. A synthetic breakout can report `simulation_status: Trade Ready`, but its real `final_status` remains `Research Only`. Try `--scenario no-stop` and `--scenario overheated` to see blockers.
-
-For your own CSV, provide metadata and research context following [the data contract](docs/DATA_CONTRACT.md):
+For your own CSV, provide metadata and research context following [the data contract](docs/DATA_CONTRACT.md).
+A runnable example using the bundled synthetic data (fictional prices):
 
 ```shell
-python -m bshl analyze --csv prices.csv --metadata prices.metadata.json --context research.json --as-of 2025-05-23T20:00:00+00:00 --output outputs/my-analysis
+python -m bshl analyze --csv bshl/assets/breakout.csv --metadata bshl/assets/breakout.metadata.json --context bshl/assets/demo.context.json --as-of 2025-05-23T20:00:00+00:00 --output outputs/my-analysis
 ```
+
+Then replace the three file paths with your own CSV, metadata and context files.
 
 ## Load the Agent framework
 
