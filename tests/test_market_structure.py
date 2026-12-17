@@ -106,15 +106,15 @@ class DatasetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             csv_path, metadata_path = self.write_csv(folder, dataset, add_open=True)
             self.assertEqual(load_dataset(csv_path, metadata_path), dataset)
-            metadata = json.loads(metadata_path.read_text())
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             for patch in ({"is_mock": "false"}, {"timezone": "wrong/timezone"}, {"source_url": ""},
                           {"data_mode": "live"}, {"unknown": 1}):
-                metadata_path.write_text(json.dumps({**metadata, **patch}))
+                metadata_path.write_text(json.dumps({**metadata, **patch}), encoding="utf-8")
                 with self.subTest(patch=patch):
                     with self.assertRaises(ValueError):
                         load_dataset(csv_path, metadata_path)
-            metadata_path.write_text(json.dumps(metadata))
-            csv_path.write_text(csv_path.read_text().replace(",true,", ",True,"))
+            metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
+            csv_path.write_text(csv_path.read_text(encoding="utf-8").replace(",true,", ",True,"), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_dataset(csv_path, metadata_path)
 
@@ -122,13 +122,13 @@ class DatasetTests(unittest.TestCase):
         dataset = fixture(3)
         with tempfile.TemporaryDirectory() as folder:
             csv_path, metadata_path = self.write_csv(folder, dataset)
-            metadata = json.loads(metadata_path.read_text())
+            metadata = json.loads(metadata_path.read_text(encoding="utf-8"))
             metadata["session_open_times"] = {bar.timestamp.date().isoformat(): bar.session_open.isoformat()
                                               for bar in dataset.bars}
-            metadata_path.write_text(json.dumps(metadata))
+            metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
             self.assertEqual(load_dataset(csv_path, metadata_path), dataset)
             metadata["session_open_times"][dataset.bars[0].timestamp.date().isoformat()] = dataset.bars[0].timestamp.isoformat()
-            metadata_path.write_text(json.dumps(metadata))
+            metadata_path.write_text(json.dumps(metadata), encoding="utf-8")
             with self.assertRaises(ValueError):
                 load_dataset(csv_path, metadata_path)
 

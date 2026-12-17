@@ -152,7 +152,7 @@ class AnalysisIdIntegrityTests(unittest.TestCase):
 
     def test_regenerated_example_cards_validate(self):
         for scenario in ("breakout", "no-stop", "overheated"):
-            card = json.loads((ROOT / "examples/current" / scenario / "card.json").read_text())
+            card = json.loads((ROOT / "examples/current" / scenario / "card.json").read_text(encoding="utf-8"))
             with self.subTest(scenario=scenario):
                 self.assertEqual(validate_card(card), card)
 

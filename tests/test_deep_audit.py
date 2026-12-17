@@ -22,7 +22,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "bshl/assets"
 def ready_fixture():
     # Explicitly exercises imported research semantics, not a real asset.
     dataset = load_dataset(ASSETS / "breakout.csv", ASSETS / "breakout.metadata.json")
-    context = json.loads((ASSETS / "demo.context.json").read_text())
+    context = json.loads((ASSETS / "demo.context.json").read_text(encoding="utf-8"))
     dataset = replace(dataset, is_mock=False, data_mode="csv", exchange="NYSE")
     return dataset, build_card(dataset, context)
 
@@ -111,7 +111,7 @@ class CardAuditTests(unittest.TestCase):
 
     def test_mock_csv_card_keeps_canonical_mock_labels(self):
         dataset, _ = ready_fixture()
-        context = json.loads((ASSETS / "demo.context.json").read_text())
+        context = json.loads((ASSETS / "demo.context.json").read_text(encoding="utf-8"))
         card = build_card(replace(dataset, is_mock=True), context)
         self.assertEqual(card["data_mode"], "mock")
         self.assertEqual(card["final_status"], "Research Only")
@@ -128,14 +128,14 @@ class CardAuditTests(unittest.TestCase):
     def test_cli_accepts_windows_bom_and_rejects_duplicate_context_keys(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "context.json"
-            original = (ASSETS / "demo.context.json").read_text()
+            original = (ASSETS / "demo.context.json").read_text(encoding="utf-8")
             path.write_text(original, encoding="utf-8-sig")
             args = ["analyze", "--csv", str(ASSETS / "breakout.csv"),
                     "--metadata", str(ASSETS / "breakout.metadata.json"), "--context", str(path),
                     "--output", str(Path(directory) / "good")]
             with redirect_stdout(io.StringIO()):
                 self.assertEqual(main(args), 0)
-            path.write_text('{"stop_loss_price": null, "stop_loss_price": 109}')
+            path.write_text('{"stop_loss_price": null, "stop_loss_price": 109}', encoding="utf-8")
             args[-1] = str(Path(directory) / "bad")
             with redirect_stderr(io.StringIO()):
                 self.assertEqual(main(args), 2)

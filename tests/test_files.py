@@ -19,7 +19,7 @@ class AtomicArtifactTests(unittest.TestCase):
             with ThreadPoolExecutor(max_workers=2) as pool:
                 results = list(pool.map(attempt, ("first" * 1000, "second" * 1000)))
             self.assertEqual(sorted(results), ["preserved", "written"])
-            self.assertIn(target.read_text(), ("first" * 1000, "second" * 1000))
+            self.assertIn(target.read_text(encoding="utf-8"), ("first" * 1000, "second" * 1000))
             self.assertEqual(list(Path(folder).glob("*.tmp")), [])
 
     def test_failed_publish_leaves_no_partial_destination(self):

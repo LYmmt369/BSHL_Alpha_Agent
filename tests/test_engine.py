@@ -97,7 +97,7 @@ class EngineTests(unittest.TestCase):
             from jsonschema import Draft7Validator, FormatChecker
         except ImportError:
             self.skipTest("Install .[dev] for schema acceptance")
-        validator = Draft7Validator(json.loads((ROOT / "schemas/research_card.schema.json").read_text()), format_checker=FormatChecker())
+        validator = Draft7Validator(json.loads((ROOT / "schemas/research_card.schema.json").read_text(encoding="utf-8")), format_checker=FormatChecker())
         dataset, context = fixture()
         mock = build_card(dataset, context)
         validator.validate(mock)

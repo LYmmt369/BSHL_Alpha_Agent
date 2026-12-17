@@ -20,7 +20,7 @@ ASSETS = Path(__file__).resolve().parents[1] / "bshl/assets"
 
 def card(context_change=None, as_of=None):
     dataset = load_dataset(ASSETS / "breakout.csv", ASSETS / "breakout.metadata.json")
-    context = json.loads((ASSETS / "demo.context.json").read_text())
+    context = json.loads((ASSETS / "demo.context.json").read_text(encoding="utf-8"))
     context.update(context_change or {})
     return build_card(dataset, context, as_of)
 
@@ -156,7 +156,7 @@ class WorkspaceTests(unittest.TestCase):
 
     def test_cli_full_round_trip(self):
         source = Path(self.temp.name) / "card.json"
-        source.write_text(json.dumps(self.card))
+        source.write_text(json.dumps(self.card), encoding="utf-8")
         bundle = Path(self.temp.name) / "export.json"
         target = Path(self.temp.name) / "cli-restored.sqlite3"
         with redirect_stdout(io.StringIO()):
