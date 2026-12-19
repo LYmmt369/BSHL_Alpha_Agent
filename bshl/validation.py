@@ -44,11 +44,16 @@ def _gann_score(setup, prefix, decision_index):
 
 def _risk_blockers(config, direction, entry, stop):
     """Risk-gate blockers as build_trade_plan computes them at 启位."""
-    position = plan_position(
-        equity=config.equity, entry_price=entry, stop_price=stop,
-        direction=direction, leverage=config.leverage,
-        limits=config.limits,
-        maintenance_margin_rate=config.maintenance_margin_rate)
+    try:
+        position = plan_position(
+            equity=config.equity, entry_price=entry, stop_price=stop,
+            direction=direction, leverage=config.leverage,
+            limits=config.limits,
+            maintenance_margin_rate=config.maintenance_margin_rate)
+    except ValueError as exc:
+        # Degenerate levels (e.g. flat bars where 守位 == 启位) are a
+        # risk blocker, not a crash.
+        return (f"invalid levels: {exc}",)
     blockers = list(position.blockers)
     try:
         ladder = tp_sl_ladder(entry, stop, direction)

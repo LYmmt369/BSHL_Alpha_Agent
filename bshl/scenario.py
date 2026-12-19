@@ -330,6 +330,13 @@ def scenario_probabilities(state, *, large_bias="none", rsi=None,
     then-continuation, >100% favours reversal); RSI extreme against the
     impulse +0.3 reversal, divergence +0.4 reversal; Gann reversal-window
     tally scaled to at most ±0.4 toward reversal; volume expansion on
+    (auxiliary layers, capped: Gann time-price and Fibonacci
+    retracement evidence are attention aids only — neither can be
+    100% accurate in theory or reality, neither is ever decisive
+    alone, and both are capped below the weight of structure,
+    alignment and guard integrity. The core logic is catching
+    entry/exit from current market data and waiting; no random
+    trading); volume expansion on
     the pullback (ratio >1.2) +0.3 reversal, contraction (<0.8) +0.3
     continuation; broken 守位 (guard) +0.8 reversal. Softmax-normalised to sum
     to 1. These are model estimates to be calibration-tracked, never

@@ -17,6 +17,12 @@ qualified only when ALL gates pass together:
      enough (supportive scenarios vs the opposing reversal scenario);
   5. risk gates pass (no blockers from sizing / reward-risk / limits).
 
+Gate 0 (v2.5.0) is the timeframe policy: the decision timeframe
+must be daily or above (weekly context, daily judgement). Below
+daily is AI-quant / market-maker territory — refinement only, never
+an independent battlefield — and returns WAIT unless the operator
+passes an explicit, recorded override (bshl.timeframe_policy).
+
 Anything less is WAIT, and the output must say exactly which
 conditions are missing and what would change the decision — the watch
 conditions, with levels. "No trade" is a successful output of this
@@ -26,6 +32,8 @@ system, not a failure to find one.
 from dataclasses import asdict, dataclass
 import math
 import statistics
+
+from .timeframe_policy import evaluate_timeframe_policy
 
 __all__ = [
     "QualificationThresholds",
@@ -86,7 +94,9 @@ def _probabilities(scenario):
 def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
                       blockers=(), has_structure=False, direction="none",
                       ignition_level=None, guard_level=None,
-                      thresholds=QualificationThresholds()):
+                      thresholds=QualificationThresholds(),
+                      decision_timeframe="1d",
+                      allow_intraday_override=False):
     """Decide WAIT (default) vs qualified strike.
 
     Returns a dict: decision ("WAIT" | "QUALIFIED"), qualified bool,
@@ -102,6 +112,9 @@ def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
                          and right_side.get("actionable_right_side"))
     blockers = tuple(blockers or ())
 
+    policy = evaluate_timeframe_policy(
+        decision_timeframe,
+        allow_intraday_override=allow_intraday_override)
     checks = []
 
     def check(name, passed, detail):
@@ -109,6 +122,8 @@ def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
                        "detail": detail})
         return bool(passed)
 
+    timeframe_ok = check(
+        "timeframe_policy", policy["allowed"], policy["reason"])
     structure_ok = check(
         "structure", has_structure and direction in ("long", "short"),
         "confirmed 锚K (AnchorK)/验K (VerifyK) swing structure present"
@@ -142,8 +157,8 @@ def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
         "risk gates pass" if not blockers
         else "blocked: " + "; ".join(blockers))
 
-    qualified = all((structure_ok, right_ok, align_ok, support_ok,
-                     margin_ok, risk_ok))
+    qualified = all((timeframe_ok, structure_ok, right_ok, align_ok,
+                     support_ok, margin_ok, risk_ok))
 
     watch = []
     if not qualified:
@@ -151,6 +166,13 @@ def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
                     else "启位 (ignition)")
         guard = (f"{guard_level:g}" if guard_level is not None
                  else "守位 (guard)")
+        if not timeframe_ok:
+            watch.append(
+                "below the primary timeframe: re-judge on daily bars "
+                "with weekly context and wait there; use intraday "
+                "bars only to refine the entry point once a daily "
+                "plan qualifies (or pass the explicit intraday "
+                "override, which is recorded)")
         if not structure_ok:
             watch.append(
                 "wait for a confirmed swing structure: a structure "
@@ -200,6 +222,7 @@ def evaluate_patience(*, scenario=None, right_side=None, aligned=False,
         "opposing_probability": opposing if probs else None,
         "margin_over_opposing": margin if probs else None,
         "thresholds": asdict(thresholds),
+        "timeframe_policy": policy,
         "watch_conditions": watch,
         "meaning": (
             "high-certainty setup: all gates pass together — precise "
