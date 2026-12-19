@@ -89,3 +89,37 @@ still does not prove a trading edge — the gated backtest in
 [BACKTEST_REPORT.md](BACKTEST_REPORT.md) did not meet its predeclared
 positive-expectancy criteria. Symbols are correlated crypto assets;
 treat as one market family.
+
+## Large-timeframe measurement (v2.5.0, 2026-12-19)
+
+Non-overlapping forecasts, daily horizon/step 30, weekly 12/12,
+11 markets. Brier vs uniform 0.75:
+
+| Group | Forecasts | Brier |
+|---|---|---|
+| BNBUSDT_1d | 106 | 0.678 |
+| BNBUSDT_1w | 26 | 0.684 |
+| BTCUSDT_1d | 109 | 0.569 |
+| BTCUSDT_1w | 26 | 0.572 |
+| DOGEUSDT_1d | 86 | 0.670 |
+| DOGEUSDT_1w | 23 | 0.567 |
+| ETHUSDT_1d | 109 | 0.612 |
+| ETHUSDT_1w | 26 | 0.716 |
+| EURUSD_1d | 95 | 0.501 |
+| EURUSD_1w | 41 | 0.324 |
+| GOLD_1d | 95 | 0.513 |
+| GOLD_1w | 41 | 0.718 |
+| QQQ_1d | 95 | 0.454 |
+| QQQ_1w | 41 | 0.434 |
+| SOLUSDT_1d | 73 | 0.641 |
+| SOLUSDT_1w | 18 | 0.664 |
+| SPY_1d | 95 | 0.458 |
+| SPY_1w | 41 | 0.491 |
+| WTI_1d | 95 | 0.589 |
+| WTI_1w | 41 | 0.660 |
+| XRPUSDT_1d | 101 | 0.748 |
+| XRPUSDT_1w | 26 | 0.761 |
+
+21 of 22 groups beat uniform (XRP weekly 0.761 does not; XRP daily
+0.748 is a near-tie). Ranking carries information across classes;
+probability levels remain uncalibrated heuristic estimates.

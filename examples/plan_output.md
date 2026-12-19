@@ -27,6 +27,11 @@ Result summary (dual-display levels 锚K AnchorK / 守位 guard / 启位 ignitio
 - structure phase: `segment3_continuation` · leading scenario:
   `continuation` · probabilities: continuation 67%, deep_pullback_then_continuation 20%, range 10%, reversal 3%
 - nested inner structure: `segment1_impulse`
+- nested timeframe stack （大小套娃）: yearly/quarterly/monthly/weekly/daily
+  all `insufficient_history` on this 20-bar synthetic input — reported
+  honestly, no read fabricated
+- timing window: short — confirmation within 1 daily bar, setup valid
+  3 daily bars, then re-judge (heuristic, scaled from structure size)
 - right-side actionable: `False`
   — watch only: confirmation incomplete, entering now would be left-side prediction
 - watch conditions: wait for a 回K (RetestK) retest of 启位 (ignition)

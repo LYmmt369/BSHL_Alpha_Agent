@@ -138,3 +138,90 @@ framework and support, not return expectations. Next step is signal
 improvement and continued out-of-sample calibration logging, not
 packaging. All six symbols are correlated crypto assets; this is one
 market family and overlapping regimes, not independent evidence.
+
+## Large-timeframe validation (v2.5.0, 2026-12-19)
+
+Positioning change: primary battlefield is daily and above (weekly
+context, daily judgement + patience gate); intraday is entry
+refinement only and is no longer validated as an independent
+battlefield. Matrix: 11 markets x daily/weekly, gated 0.60, 1x,
+same frozen criteria as 2026-12-18 (expectancy > 0 AND bootstrap
+95% CI excludes 0 AND above random-entry p95). Costs adapt to
+instrument-class liquidity (crypto 10/5 bps fee/slippage per side,
+equity index 2/2, forex 1/1, commodity 5/3; presets in
+`bshl/instrument.py`, fixed in advance). Data: Binance public
+klines for crypto (full history); Yahoo Finance daily bars for SPY,
+QQQ, EURUSD, gold, WTI, capped at the most recent 3000 daily bars
+(~12 trading years; prefix scan cost) — Stooq was blocked by a
+JavaScript browser check and FRED close-only series lack OHLC, so
+neither was used. Yahoo bars with settlement close outside quoted
+high/low had high/low expanded to include open/close (EURUSD 134,
+gold 440, WTI 3); non-positive/missing bars dropped. Weekly bars
+aggregated from daily (7 crypto, 5 otherwise). Quarterly/yearly/
+monthly are context only — too few bars to backtest, stated plainly.
+Weekly trade counts are small (3-20 per group); weekly reads are
+weak evidence either way.
+
+| Group | Class | Trades | Win | Expectancy | 95% CI | PF | Random p95 | Above p95 |
+|---|---|---|---|---|---|---|---|---|
+| BNBUSDT_1d | crypto | 53 | 52.8% | +339.0 | [-12.5, +684.5] | 1.79 | +194.4 | yes |
+| BTCUSDT_1d | crypto | 63 | 30.2% | -101.3 | [-365.6, +175.0] | 0.81 | +140.5 | no |
+| DOGEUSDT_1d | crypto | 18 | 61.1% | +483.6 | [-82.1, +1037.6] | 2.33 | +359.6 | yes |
+| ETHUSDT_1d | crypto | 65 | 38.5% | +21.3 | [-271.4, +326.6] | 1.04 | +160.4 | no |
+| EURUSD_1d | forex | 52 | 26.9% | -91.0 | [-146.5, -33.7] | 0.37 | +44.8 | no |
+| GOLD_1d | commodity | 19 | 47.4% | +200.7 | [-170.2, +593.5] | 1.82 | +180.6 | yes |
+| QQQ_1d | equity_index | 18 | 11.1% | -403.3 | [-682.2, -57.6] | 0.26 | +302.5 | no |
+| SOLUSDT_1d | crypto | 23 | 52.2% | +360.0 | [-189.0, +922.3] | 1.75 | +325.5 | yes |
+| SPY_1d | equity_index | 15 | 40.0% | -78.5 | [-334.4, +195.5] | 0.68 | +190.8 | no |
+| WTI_1d | commodity | 38 | 36.8% | +126.4 | [-196.6, +465.0] | 1.32 | +181.5 | no |
+| XRPUSDT_1d | crypto | 48 | 27.1% | -242.8 | [-525.4, +75.9] | 0.62 | +163.2 | no |
+| BNBUSDT_1w | crypto | 5 | 60.0% | +232.0 | [-660.2, +1124.2] | 1.56 | +711.0 | no |
+| BTCUSDT_1w | crypto | 12 | 33.3% | -177.3 | [-792.4, +525.9] | 0.73 | +689.1 | no |
+| DOGEUSDT_1w | crypto | 3 | 33.3% | -988.3 | [-3752.9, +1770.6] | 0.37 | +915.0 | no |
+| ETHUSDT_1w | crypto | 7 | 42.9% | +436.9 | [-516.2, +1438.2] | 2.20 | +885.3 | no |
+| EURUSD_1w | forex | 13 | 38.5% | -62.7 | [-395.4, +273.1] | 0.79 | +173.6 | no |
+| GOLD_1w | commodity | 20 | 50.0% | +38.9 | [-387.4, +482.6] | 1.09 | +340.9 | no |
+| QQQ_1w | equity_index | 10 | 20.0% | -406.0 | [-984.7, +424.1] | 0.47 | +517.0 | no |
+| SOLUSDT_1w | crypto | 6 | 50.0% | +685.8 | [-283.5, +1525.9] | 3.78 | +658.2 | yes |
+| SPY_1w | equity_index | 8 | 75.0% | +585.7 | [-76.5, +1168.4] | 3.67 | +404.0 | yes |
+| WTI_1w | commodity | 8 | 25.0% | -443.9 | [-867.0, +17.4] | 0.20 | +727.8 | no |
+| XRPUSDT_1w | crypto | 9 | 11.1% | -751.5 | [-1553.4, +47.2] | 0.20 | +647.7 | no |
+
+Pooled by instrument class (unlike markets are not pooled into one
+headline without this breakout; liquidity differs — forex deepest
+and cheapest to trade, crypto fragmented and most expensive):
+
+| Pool | Trades | Expectancy | 95% CI | PF |
+|---|---|---|---|---|
+| 1d_crypto ungated | 673 | -22.1 | [-110.4, +66.1] | 0.96 |
+| 1d_crypto gated_0.60 | 270 | +67.8 | [-74.3, +214.1] | 1.13 |
+| 1d_equity_index ungated | 341 | -44.7 | [-108.4, +19.4] | 0.83 |
+| 1d_equity_index gated_0.60 | 33 | -255.6 | [-460.5, -19.8] | 0.38 |
+| 1d_forex ungated | 136 | -36.6 | [-75.2, +3.4] | 0.67 |
+| 1d_forex gated_0.60 | 52 | -91.0 | [-146.5, -33.7] | 0.37 |
+| 1d_commodity ungated | 249 | +49.4 | [-63.5, +163.3] | 1.15 |
+| 1d_commodity gated_0.60 | 57 | +151.1 | [-99.2, +413.3] | 1.44 |
+| 1w_crypto ungated | 109 | -193.7 | [-569.1, +121.6] | 0.74 |
+| 1w_crypto gated_0.60 | 42 | -83.9 | [-513.6, +340.9] | 0.87 |
+| 1w_equity_index ungated | 63 | -121.2 | [-356.3, +135.8] | 0.75 |
+| 1w_equity_index gated_0.60 | 18 | +34.8 | [-486.6, +578.7] | 1.07 |
+| 1w_forex ungated | 22 | -33.1 | [-228.4, +167.6] | 0.85 |
+| 1w_forex gated_0.60 | 13 | -62.7 | [-395.4, +273.1] | 0.79 |
+| 1w_commodity ungated | 47 | +96.3 | [-212.3, +406.0] | 1.23 |
+| 1w_commodity gated_0.60 | 28 | -99.0 | [-424.7, +261.5] | 0.79 |
+
+### Verdict
+
+**Positive expectancy is still not proven.** No group satisfies all
+three predeclared criteria: every positive-expectancy group's CI
+includes 0, and the only CIs excluding 0 (EURUSD daily, QQQ daily)
+are significantly negative. Daily gated pooled across classes is
++33.4/trade (412 trades, CI [-69.7, +138.5]); weekly gated is
+-64.2 (101 trades, CI includes 0) on small samples. The gate still
+improves on the ungated rule in crypto and commodity daily pools,
+but equity-index and forex daily gated pools are negative — the
+method as-is does not transfer uniformly across instrument classes,
+which is exactly why results are broken out by class. Sell the
+tool/framework/support, not return expectations. Next step is
+signal improvement plus continued out-of-sample records, not
+packaging.

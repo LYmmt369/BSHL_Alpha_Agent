@@ -31,6 +31,18 @@
   "invalidation": "close beyond 守位 (guard) 119.5 invalidates the bottom swing structure",
   "timeframe_alignment": {
     "large_timeframe_bias": "long",
+    "context_timeframe": "1w",
+    "decision_timeframe": "1d",
+    "timeframe_policy": {
+      "decision_timeframe": "1d",
+      "minutes_per_bar": 1440,
+      "primary": true,
+      "refinement_only": false,
+      "override_applied": false,
+      "allowed": true,
+      "reason": "decision timeframe 1d is daily or above — primary battlefield",
+      "rationale": "primary battlefield is daily and above: weekly context, daily three-segment judgement and patience gate. Intraday (4h and below) is AI-quant / market-maker territory where retail is structurally disadvantaged on speed, data and cost; intraday bars refine entry points only and never originate a decision. The retail edge relied on here is patience, no forced trading and position discipline — a structural advantage, not a guarantee; positive expectancy is still unproven"
+    },
     "aligned": true,
     "counter_bias_override_required": false
   },
@@ -82,6 +94,11 @@
     "state": "wait",
     "checks": [
       {
+        "gate": "timeframe_policy",
+        "passed": true,
+        "detail": "decision timeframe 1d is daily or above — primary battlefield"
+      },
+      {
         "gate": "structure",
         "passed": true,
         "detail": "confirmed 锚K (AnchorK)/验K (VerifyK) swing structure present"
@@ -120,6 +137,16 @@
       "min_margin_over_opposing": 0.2,
       "require_right_side": true,
       "require_alignment": true
+    },
+    "timeframe_policy": {
+      "decision_timeframe": "1d",
+      "minutes_per_bar": 1440,
+      "primary": true,
+      "refinement_only": false,
+      "override_applied": false,
+      "allowed": true,
+      "reason": "decision timeframe 1d is daily or above — primary battlefield",
+      "rationale": "primary battlefield is daily and above: weekly context, daily three-segment judgement and patience gate. Intraday (4h and below) is AI-quant / market-maker territory where retail is structurally disadvantaged on speed, data and cost; intraday bars refine entry points only and never originate a decision. The retail edge relied on here is patience, no forced trading and position discipline — a structural advantage, not a guarantee; positive expectancy is still unproven"
     },
     "watch_conditions": [
       "wait for a 回K (RetestK) retest of 启位 (ignition) 120.5 that holds on close",
@@ -272,6 +299,99 @@
     "verify_label": "验K (VerifyK)",
     "retest_index": null,
     "retest_label": "回K (RetestK)"
+  },
+  "nested_timeframes": {
+    "levels": [
+      {
+        "level": "yearly",
+        "role": "top_context",
+        "bars": 0,
+        "status": "insufficient_history",
+        "phase": null,
+        "direction": "none",
+        "momentum": null,
+        "note": "only 0 closed yearly bars (< 24); no structure read is fabricated for this level"
+      },
+      {
+        "level": "quarterly",
+        "role": "top_context",
+        "bars": 0,
+        "status": "insufficient_history",
+        "phase": null,
+        "direction": "none",
+        "momentum": null,
+        "note": "only 0 closed quarterly bars (< 24); no structure read is fabricated for this level"
+      },
+      {
+        "level": "monthly",
+        "role": "structure_context",
+        "bars": 0,
+        "status": "insufficient_history",
+        "phase": null,
+        "direction": "none",
+        "momentum": null,
+        "note": "only 0 closed monthly bars (< 24); no structure read is fabricated for this level"
+      },
+      {
+        "level": "weekly",
+        "role": "structure_context",
+        "bars": 2,
+        "status": "insufficient_history",
+        "phase": null,
+        "direction": "none",
+        "momentum": null,
+        "note": "only 2 closed weekly bars (< 24); no structure read is fabricated for this level"
+      },
+      {
+        "level": "daily",
+        "role": "decision",
+        "bars": 20,
+        "status": "insufficient_history",
+        "phase": null,
+        "direction": "none",
+        "momentum": null,
+        "note": "only 20 closed daily bars (< 24); no structure read is fabricated for this level"
+      }
+    ],
+    "daily_direction": "none",
+    "readable_context_levels": [],
+    "agreeing_levels": [],
+    "opposing_levels": [],
+    "alignment_share": null,
+    "next_larger_level": null,
+    "next_larger_momentum": null,
+    "larger_momentum_with_setup": false,
+    "meaning": "timeframes nest like dolls （大小套娃）: yearly > quarterly > monthly > weekly > daily > intraday refinement. An opportunity needs both the current/smaller price behaviour and the next-larger timeframe's momentum （动势）; judge by switching across timeframes. Alignment is conviction evidence, not a gate override"
+  },
+  "timing_window": {
+    "decision_timeframe": "1d",
+    "structure_bars": 2,
+    "scale": 1.0,
+    "validity_bars": 3,
+    "confirmation_within_bars": 1,
+    "character": "short window: confirmation must print quickly",
+    "meaning": "heuristic timing estimate scaled from the structure's own duration, not a measured distribution: if confirmation has not printed within 1 1d bars, or the setup is older than 3 bars, re-judge the structure instead of acting on a stale reading"
+  },
+  "instrument_profile": {
+    "instrument_class": "crypto",
+    "liquidity_tier": "fragmented",
+    "fee_bps_per_side": 10.0,
+    "slippage_bps_per_side": 5.0,
+    "history_bars": 20,
+    "short_history": true,
+    "mean_range_pct": 0.8860150791782887,
+    "close_stdev_pct": 2.278793802330208,
+    "volatility_regime": "normal",
+    "conviction_threshold_delta": 0.0,
+    "timing_window_scale": 1.0,
+    "adaptation_rules": "class presets set fee/slippage by liquidity tier; mean range > 3.0% raises conviction threshold +0.03 and scales timing windows 0.75x; < 0.8% lowers threshold -0.02 (floor 0.55) and scales windows 1.25x. Rules fixed in advance, identical within a class, never fitted per symbol",
+    "meaning": "not a dead formula: structure judgement adapts to this instrument's liquidity, volatility and history, with every adaptation disclosed",
+    "threshold_adaptation": {
+      "base_min_support": 0.6,
+      "delta": 0.0,
+      "adapted_min_support": 0.6,
+      "reason": "normal volatility (mean range 0.89%) in crypto class"
+    }
   },
   "disclaimer": "Plan only, not an order and not financial advice. No win rate is claimed; confidence is an evidence tally, not a probability of profit."
 }

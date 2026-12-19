@@ -15,10 +15,72 @@ probability of a **three-segment structure**:
    only by a right-side close beyond the segment 1 end after the
    pullback; failure is a close beyond the segment origin （守位）.
 
-The smaller timeframe pinpoints the swing lowest/highest points
-（锚K/守位/启位） inside that context to set entry and exit positions.
-One wave is read by switching timeframes: large timeframe determines
-structure, small timeframe refines the points.
+The daily timeframe pinpoints the swing lowest/highest points
+（锚K/守位/启位） inside that weekly context to set entry and exit
+positions. One wave is read by switching timeframes: the larger
+timeframe determines structure, the daily timeframe judges and
+refines the points. Intraday bars (4h and below) never originate a
+decision — that is AI-quant / market-maker territory where retail
+is structurally disadvantaged on speed, data and cost; they may
+only refine the entry point of a daily-qualified plan. The retail
+advantage relied on is patience, no forced trading and position
+discipline: a structural advantage, not a guarantee, and positive
+expectancy remains unproven.
+
+## Nested timeframes （大小套娃） and timing windows
+
+Timeframes nest like dolls: **yearly > quarterly > monthly >
+weekly > daily > intraday refinement**. Weekly structure/trend is
+hidden inside monthly, daily inside weekly, and so on — the larger
+doll's trend is the environment the smaller doll moves inside.
+Finding an opportunity in the current timeframe therefore requires
+both (1) current-and-smaller timeframe price behaviour and (2) the
+next-larger timeframe's momentum （动势）; judgement is by switching
+across timeframes comprehensively. Roles: yearly/quarterly = top
+context (regime, direction, momentum); monthly/weekly = structure
+context; daily = decision + patience gate; 4h/intraday = entry
+refinement only. `bshl.nested.nested_timeframe_stack` reports each
+level's phase, direction and momentum plus cross-level alignment
+(conviction evidence, never a gate override). Where history is too
+short for quarterly/yearly structure (typical for crypto), the
+level reports `insufficient_history` — no read is fabricated.
+Quarterly/yearly/monthly are context only in validation; too few
+bars exist for a meaningful backtest at those levels.
+
+Timing windows vary: some entry/exit windows are short, some long.
+Every plan states an expected timing window
+(`bshl.nested.timing_window`, a labelled heuristic scaled from the
+structure's own duration): how many daily bars the setup remains
+valid, and how quickly confirmation must print before the reading
+goes stale and must be re-judged.
+
+## Instrument adaptation: not a dead formula
+
+Different instruments and markets have different liquidity; applying
+one rigid formula to BTC, an index ETF, EURUSD and crude oil alike
+would be a dead formula. The method is constant, the disclosed
+parameters adapt (`bshl.instrument.instrument_profile`): fee and
+slippage assumptions by liquidity tier (forex tightest, crypto
+widest), conviction threshold +0.03 in high-volatility regimes and
+-0.02 (floor 0.55) in low, timing windows scaled 0.75x/1.25x
+likewise, short history flagged. Adaptation rules are stated in
+advance, bounded, identical within a class, recorded in every plan,
+and never fitted per symbol on results; explicit caller thresholds
+are respected as given. Validation reports break out by instrument
+class with liquidity differences noted — unlike markets are not
+pooled into a single headline number without the breakout.
+
+## Auxiliary layers: Gann and Fibonacci
+
+Gann time-price projection and Fibonacci ratio projection are
+auxiliary attention layers only. Neither can be 100% accurate in
+theory or reality; both have capped influence on scenario
+conviction (Gann at most ±0.4 log-weight; Fibonacci retracement
+evidence at most +0.5, below structure/alignment/guard weight) and
+neither is ever decisive alone. The core logic stays plain: catch
+entry and exit from current market data, wait for right-side
+confirmation, never trade at random. Keep it simple — no other
+strategies or algorithms are bolted on.
 
 ## What this is not
 
