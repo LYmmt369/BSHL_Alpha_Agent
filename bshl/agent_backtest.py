@@ -83,8 +83,14 @@ def _signals(bars, config):
             yield i, direction, setup.ignition_level, setup.guard_level
 
 
-def run_agent_backtest(bars, config=AgentBacktestConfig()):
-    """Single-position-at-a-time simulation over closed bars."""
+def run_agent_backtest(bars, config=AgentBacktestConfig(), signals=None):
+    """Single-position-at-a-time simulation over closed bars.
+
+    ``signals`` optionally supplies precomputed (decision_index,
+    direction, entry_reference, stop) tuples (e.g. patience-gated or
+    random-baseline entries); the simulator — fills, ladder, costs,
+    funding, liquidation — is identical either way. Default None
+    computes the published _signals rule."""
     bars = list(bars)
     if len(bars) < 10:
         raise ValueError("need at least 10 bars")
@@ -96,7 +102,8 @@ def run_agent_backtest(bars, config=AgentBacktestConfig()):
     fee_rate = config.fee_bps / 10000.0
 
     signal_indices = []
-    for decision_index, direction, entry_ref, stop in _signals(bars, config):
+    for decision_index, direction, entry_ref, stop in (
+            _signals(bars, config) if signals is None else signals):
         signal_indices.append(decision_index)
         fill_index = decision_index + 1
         if fill_index <= open_until or fill_index >= len(bars):
@@ -116,7 +123,13 @@ def run_agent_backtest(bars, config=AgentBacktestConfig()):
                              config.maintenance_margin_rate)
         if plan.blockers or plan.quantity <= 0:
             continue
-        ladder = tp_sl_ladder(entry, stop, direction)
+        try:
+            ladder = tp_sl_ladder(entry, stop, direction)
+        except ValueError:
+            # Stop distance so wide the TP ladder leaves positive
+            # prices: untradeable plan, skip like a risk blocker
+            # instead of crashing the whole run.
+            continue
         liq = liquidation_price(entry, config.leverage, direction,
                                 config.maintenance_margin_rate)
         remaining = 1.0

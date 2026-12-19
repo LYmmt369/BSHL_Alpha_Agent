@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.4.0
+
+- Frozen-protocol validation of the patience gate
+  (`bshl/validation.py`, `scripts/run_validation.py`): gated backtest,
+  random-entry Monte Carlo baseline (1,000 runs/group), predeclared
+  ablations (gate/Gann/thresholds 0.55/0.60/0.65, all reported),
+  bootstrap expectancy CIs, six symbols daily + 4h on Binance public
+  data. Verdict published honestly in docs/BACKTEST_REPORT.md: the
+  gate improves on the ungated rule pooled but positive expectancy
+  is **not proven** under the predeclared criteria (CIs include 0).
+- Non-overlapping calibration measurement (horizon 30, step 30) with
+  reliability bins in docs/CALIBRATION.md: Brier beats uniform in
+  11/12 groups; top-bin forecasts are underconfident.
+- Bug fix: backtest simulator and risk-blocker check no longer crash
+  when a stop distance is so wide the TP ladder leaves positive
+  prices; such plans are skipped/blocked instead.
+
 ## 2.3.0
 
 - Patience gate (`bshl/patience.py`): WAIT is now the explicit default
