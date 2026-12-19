@@ -1,6 +1,6 @@
 ---
 name: bshl-alpha
-description: Probabilistic three-segment structure judgement for right-side trading in any K-line market, built on waiting — most of the time there is no qualified opportunity and the correct decision is WAIT. Not high-frequency trading, not gambling, not luck; precise strikes at high-certainty setups only. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） across timeframes, and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
+description: Probabilistic three-segment structure judgement for right-side trading in any K-line market, built on waiting — most of the time there is no qualified opportunity and the correct decision is WAIT. Not high-frequency trading, not gambling, not luck; precise strikes at high-certainty setups only. From the current K-line segment, assess impulse/pullback/continuation-or-failure state and competing scenario probabilities (continuation, deep pullback then continuation, reversal, range) with disclosed evidence weights, pinpoint swing extremes （锚K/验K/回K/守位/启位） on daily-and-above timeframes (weekly context, daily judgement; intraday is AI-quant territory, refinement only, never an independent decision), and plan right-side entries only after confirmation triggers print. Gann time-space confluence is one evidence input. Backtest is a validation tool, not the product. Not mechanical signal trading, not financial advice, no win rate claimed; probabilities are heuristic estimates to be calibration-tracked.
 ---
 
 # BSHL Alpha Agent
@@ -12,7 +12,8 @@ description: Probabilistic three-segment structure judgement for right-side trad
    risk limits with the human. Read
    [agent architecture](docs/AGENT_ARCHITECTURE.md) and
    [risk & leverage](docs/RISK_AND_LEVERAGE.md).
-2. Load closed OHLCV bars for a large and a small timeframe via
+2. Load closed OHLCV bars for the weekly context and the daily
+   decision timeframe via
    `bshl.agent.load_ohlcv_csv` / `load_ohlcv_json` or an operator
    adapter. Never fabricate bars; never include the forming bar.
 3. Call `bshl.agent.build_trade_plan(...)`. Report the decision first:
@@ -22,7 +23,16 @@ description: Probabilistic three-segment structure judgement for right-side trad
    correct output, not a failure. Never talk a WAIT into a trade to
    be helpful; never lower thresholds to manufacture activity. Only a
    QUALIFIED decision (all patience gates pass together) is a strike
-   candidate. Then report the whole plan,
+   candidate. Never originate a decision below the daily timeframe:
+   intraday bars refine entry points only, and the patience gate
+   returns WAIT for intraday decision timeframes unless the human
+   explicitly requests the recorded override. Read the nested stack
+   （大小套娃） in the plan: yearly > quarterly > monthly > weekly >
+   daily — an opportunity needs both current/smaller price behaviour
+   and the next-larger timeframe's momentum （动势）; report levels
+   with insufficient history as such, never invent a read. State the
+   plan's timing window: how long the setup stays valid and how
+   quickly confirmation must print. Then report the whole plan,
    starting with the three-segment state and scenario probabilities
    (leading scenario, evidence, confirmation triggers, invalidation),
    then:

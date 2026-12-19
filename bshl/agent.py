@@ -20,6 +20,16 @@ and what would change it. Confidence is an evidence tally, not a
 calibrated probability of profit; this repo has no validated win rate
 to calibrate against, and says so in every plan.
 
+Timeframes (v2.5.0): the primary battlefield is daily and above —
+weekly bars set structural context, daily bars carry the
+three-segment judgement and the patience gate. Intraday bars (4h and
+below) are AI-quant / market-maker territory and are demoted to
+entry-point refinement only; a plan judged below daily returns WAIT
+unless the operator passes an explicit, recorded override
+(bshl.timeframe_policy). The retail advantage relied on is patience
+and position discipline, not speed — a structural advantage, never
+a guarantee; positive expectancy is still unproven.
+
 Markets: the contract is instrument-agnostic (stocks, crypto spot,
 futures/perpetual contracts, forex, commodities) because naked-K
 structure only needs OHLCV. Market-specific facts (contract multiplier,
@@ -40,6 +50,9 @@ from .gann import (cycle_windows_bars, gann_fan, reversal_window_score,
 from .risk import RiskLimits, plan_position, tp_sl_ladder
 from .patience import QualificationThresholds, evaluate_patience
 from .scenario import assess_structure, right_side_triggers, scenario_probabilities
+from .instrument import adapt_thresholds, instrument_profile
+from .nested import nested_timeframe_stack, timing_window
+from .timeframe_policy import evaluate_timeframe_policy
 
 __all__ = [
     "MARKETS",
@@ -138,6 +151,9 @@ class TradePlan:
     scenario: dict = None        # three-segment scenario probabilities
     right_side: dict = None      # confirmation trigger state
     levels: dict = None          # dual-display 锚K/守位/启位 + English
+    nested_timeframes: dict = None  # yearly>quarterly>monthly>weekly>daily stack
+    timing_window: dict = None   # expected validity/confirmation window
+    instrument_profile: dict = None  # liquidity/volatility adaptation
     disclaimer: str = ("Plan only, not an order and not financial advice. "
                        "No win rate is claimed; confidence is an evidence "
                        "tally, not a probability of profit.")
@@ -181,10 +197,16 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                      maintenance_margin_rate=0.005, contract_multiplier=1.0,
                      gann_price_per_bar=None, gann_square144_price_per_unit=None,
                      entry_zone_fraction=0.002,
-                     thresholds=QualificationThresholds()):
+                     thresholds=QualificationThresholds(),
+                     decision_timeframe="1d", context_timeframe="1w",
+                     allow_intraday_override=False,
+                     calendar_market=True, instrument_class=None):
     """Build one structured plan from multi-timeframe naked-K structure.
 
-    Large timeframe sets direction; small timeframe 锚K (AnchorK)/验K (VerifyK)/回K (RetestK) refines
+    Weekly context (``large_bars``, ``context_timeframe``) sets
+    direction; daily decision bars (``small_bars``,
+    ``decision_timeframe``, default "1d") carry the judgement, and
+    their 锚K (AnchorK)/验K (VerifyK)/回K (RetestK) refine
     entry （启位 (ignition)） and stop （守位 guard）. Gann confluence is measured from the
     small-timeframe 锚K (AnchorK): bar-count cycles to the latest bar, fan-line
     proximity (only when the caller supplies scaling), Square-of-Nine
@@ -202,10 +224,35 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
             or not 0 <= entry_zone_fraction < 0.1:
         raise ValueError("entry_zone_fraction must be in [0, 0.1)")
 
+    if instrument_class is None:
+        instrument_class = {
+            "crypto_spot": "crypto", "crypto_contract": "crypto",
+            "stock": "stock", "forex": "forex",
+            "commodity": "commodity", "futures": "commodity",
+        }[market]
+    profile = instrument_profile(small_bars, instrument_class)
+    if thresholds == QualificationThresholds():
+        thresholds, adaptation = adapt_thresholds(thresholds, profile)
+    else:
+        # Explicit caller thresholds are respected as given;
+        # adaptation never silently rewrites an explicit choice.
+        adaptation = {"base_min_support":
+                      thresholds.min_support_probability,
+                      "delta": 0.0,
+                      "adapted_min_support":
+                      thresholds.min_support_probability,
+                      "reason": "explicit caller thresholds respected"}
+    profile["threshold_adaptation"] = adaptation
     setups = multi_timeframe_setups(large_bars, small_bars)
     bias = setups[0].bias if setups else "none"
     chosen = _latest_actionable(setups)
+    policy = evaluate_timeframe_policy(
+        decision_timeframe,
+        allow_intraday_override=allow_intraday_override)
     alignment = {"large_timeframe_bias": bias,
+                 "context_timeframe": context_timeframe,
+                 "decision_timeframe": decision_timeframe,
+                 "timeframe_policy": policy,
                  "aligned": bool(chosen and chosen.aligned),
                  "counter_bias_override_required": bool(chosen
                                                         and not chosen.aligned)}
@@ -226,11 +273,16 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                 right_side=None, aligned=False,
                 blockers=("no confirmed structure",),
                 has_structure=False, direction="none",
-                thresholds=thresholds),
+                thresholds=thresholds,
+                decision_timeframe=decision_timeframe,
+                allow_intraday_override=allow_intraday_override),
             scenario=_scenario_block(small_bars, bias, market, None),
             right_side=None,
             levels={"anchor": None, "guard": None, "ignition": None,
-                    "labels": "锚K AnchorK / 守位 guard / 启位 ignition"})
+                    "labels": "锚K AnchorK / 守位 guard / 启位 ignition"},
+            nested_timeframes=nested_timeframe_stack(
+                small_bars, calendar_market=calendar_market),
+            timing_window=None, instrument_profile=profile)
 
     setup = chosen.setup
     direction = "long" if setup.kind == "bottom" else "short"
@@ -317,13 +369,31 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
     score += round(window.score * 0.25)
     evidence.append(f"Gann confluence {window.label} ({window.score:g}/100)")
 
+    nested = nested_timeframe_stack(
+        small_bars, calendar_market=calendar_market)
+    if nested["alignment_share"] is not None:
+        score += round(10 * nested["alignment_share"])
+        evidence.append(
+            "nested stack （大小套娃） alignment "
+            f"{len(nested['agreeing_levels'])}/"
+            f"{len(nested['readable_context_levels'])} context levels "
+            f"agree; next-larger ({nested['next_larger_level']}) "
+            "momentum （动势） "
+            + ("with" if nested["larger_momentum_with_setup"]
+               else "against/neutral to") + " the setup")
+    window_estimate = timing_window(
+        structure_bars=max(1, latest_index - setup.anchor_index + 1),
+        decision_timeframe=decision_timeframe,
+        scale=profile["timing_window_scale"])
     triggers = right_side_triggers(setup, small_bars)
     scenario = _scenario_block(small_bars, bias, market, window.score)
     patience = evaluate_patience(
         scenario=scenario, right_side=triggers,
         aligned=chosen.aligned, blockers=tuple(blockers),
         has_structure=True, direction=direction,
-        ignition_level=entry, guard_level=stop, thresholds=thresholds)
+        ignition_level=entry, guard_level=stop, thresholds=thresholds,
+        decision_timeframe=decision_timeframe,
+        allow_intraday_override=allow_intraday_override)
     # WAIT is the default outcome of this method. actionable_plan is
     # reserved for the rare setup where every patience gate passes
     # together; anything less is watch/blocked with watch conditions.
@@ -350,4 +420,6 @@ def build_trade_plan(*, symbol, market, large_bars, small_bars, equity,
                 "verify_index": setup.verify_index,
                 "verify_label": "验K (VerifyK)",
                 "retest_index": setup.retest_index,
-                "retest_label": "回K (RetestK)"})
+                "retest_label": "回K (RetestK)"},
+        nested_timeframes=nested, timing_window=window_estimate,
+        instrument_profile=profile)

@@ -1,5 +1,36 @@
 # Changelog
 
+## 2.5.0
+
+- Large-timeframe positioning: primary battlefield is daily and
+  above (weekly context, daily three-segment judgement + patience
+  gate). Intraday (4h and below) is AI-quant/market-maker territory,
+  demoted to entry-point refinement only; the patience gate returns
+  WAIT below daily unless an explicit, recorded override is passed
+  (`bshl/timeframe_policy.py`).
+- Nested timeframe stack （大小套娃） yearly > quarterly > monthly >
+  weekly > daily (`bshl/nested.py`): per-level phase/direction/
+  momentum （动势）, cross-level alignment as conviction evidence,
+  honest `insufficient_history` where bars are too few, and a
+  per-plan timing window (validity + confirmation deadline,
+  heuristic, scaled from structure size).
+- Instrument profiles (`bshl/instrument.py`): not a dead formula —
+  fee/slippage by liquidity tier, bounded conviction-threshold and
+  timing-window adaptation by volatility regime, short-history
+  flag; rules fixed in advance, disclosed in every plan, explicit
+  caller thresholds respected.
+- Gann and Fibonacci stated everywhere as auxiliary attention
+  layers with capped influence, never decisive alone; core logic is
+  catching entry/exit from current data and waiting. No guaranteed
+  or 100% claims anywhere.
+- Validation refocused daily+weekly across 11 markets (6 crypto +
+  SPY/QQQ/EURUSD/gold/WTI), broken out by instrument class, same
+  frozen criteria. Verdict in docs/BACKTEST_REPORT.md: positive
+  expectancy still **not proven**; equity-index and forex daily
+  gated pools negative. Calibration 21/22 groups beat uniform.
+- Bug fix: degenerate levels （守位 == 启位 on flat bars) are a risk
+  blocker in validation instead of a crash.
+
 ## 2.4.0
 
 - Frozen-protocol validation of the patience gate

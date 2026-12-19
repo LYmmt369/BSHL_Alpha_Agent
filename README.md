@@ -12,6 +12,28 @@ timeframe alignment, scenario conviction and risk gates all pass together
 does BSHL call a precise strike at a high-certainty setup
 （高确定性精准击中）. Not high-frequency trading, not gambling, not luck,
 not mechanical signal trading, not left-side top/bottom guessing.
+**The primary battlefield is daily and above**: weekly bars set the
+structural context, daily bars carry the three-segment judgement and
+the patience gate. Intraday timeframes (4h and below) are the
+battlefield of AI quant and market makers, where most retail
+participants cannot compete on speed, data or cost — this framework
+does not try. Intraday bars are demoted to entry-point refinement
+only, never an independent decision. The retail advantage relied on
+is the opposite of speed: patience, no forced trading, and position
+discipline. That is a structural advantage, not a guarantee —
+positive expectancy is still unproven (see the backtest report).
+Timeframes nest like dolls （大小套娃）: **yearly > quarterly >
+monthly > weekly > daily > intraday refinement**. The larger doll's
+trend is the environment the smaller doll moves inside, so an
+opportunity needs both readings at once — current/smaller timeframe
+price behaviour AND the next-larger timeframe's momentum （动势） —
+judged by switching across timeframes. Yearly/quarterly are top
+context (regime/direction/momentum), monthly/weekly structure
+context, daily the decision. Where history is too short for a level
+(young crypto assets have few yearly bars), the stack reports
+insufficient history instead of fabricating a read. Timing windows
+differ per setup — some short, some long — so every plan states its
+expected validity window and how quickly confirmation must print.
 
 ![BSHL — three-segment structure probability, right-side trading](assets/social-preview.png)
 
@@ -27,9 +49,10 @@ not mechanical signal trading, not left-side top/bottom guessing.
 BSHL is a probabilistic structure-judgement Agent framework and Python toolkit
 any AI agent can call. Feed it
 closed OHLCV bars from any K-line market (stocks, crypto spot and
-leveraged contracts, forex, commodities); the larger timeframe sets
-direction and structure, the smaller timeframe refines 锚K/验K/回K
-entry and exit, Gann time-space references (angles, Square of Nine, Square of 144, time cycles) add confluence, and the
+leveraged contracts, forex, commodities); weekly bars set direction
+and structural context, daily bars carry the judgement and refine
+锚K/验K/回K entry and exit (intraday bars refine execution points
+only), Gann time-space references (angles, Square of Nine, Square of 144, time cycles) add confluence, and the
 risk engine sizes the plan — spot or leveraged, with liquidation
 estimates and TP/SL ladders. Missing information blocks the plan
 instead of silently becoming approval. See
@@ -52,8 +75,11 @@ and implemented deterministically in `bshl/fractal.py`. Notation:
 | 守位 | Guard level | Stop/invalidation level | Break beyond it invalidates or stops the setup |
 | 启位 | Ignition level | Entry/trigger level | Confirmation close and retest are measured against it |
 
-- **Multi-timeframe**: "one wave" is read by switching timeframes — pure naked-K, larger timeframe sets direction/structure,
-  smaller timeframe refines 锚K/验K/回K entry/exit (`multi_timeframe_setups`).
+- **Multi-timeframe, daily and above**: "one wave" is read by switching timeframes — pure naked-K, weekly context sets
+  direction/structure, daily bars judge the three segments and refine 锚K/验K/回K entry/exit
+  (`multi_timeframe_setups`). Below daily is refinement only: the patience gate returns WAIT for
+  intraday decision timeframes unless the operator passes an explicit, recorded override
+  (`bshl/timeframe_policy.py`).
 - **Structure-low setup**: 锚K is the swing-low bar; 守位 = 锚K.low is the stop
   reference, 启位 = 锚K.high the entry reference. 验K confirms when its
   close is above 启位; 回K is the first later bar that retraces to 启位.
@@ -118,6 +144,35 @@ All bundled data, calendars and evidence are fictional.
   evidence weights, right-side triggers, prediction logging and Brier
   calibration. [Reference](references/scenario_structure.md) ·
   [Calibration](docs/CALIBRATION.md)
+- **Auxiliary layers stay auxiliary** — Gann time-price and Fibonacci
+  ratio projections are attention aids with capped influence on
+  conviction; neither can be 100% accurate in theory or reality, and
+  neither ever decides alone. The core is simple: catch entry/exit
+  from current market data, wait for confirmation, never trade at
+  random. 简约不简单，通俗易懂 — no extra strategies bolted on.
+
+  The whole method on one table:
+
+  | Layer | Job | Plain words |
+  |---|---|---|
+  | 年线/季线 yearly/quarterly | top context | 大环境顺不顺 |
+  | 月线/周线 monthly/weekly | structure context | 大结构往哪走 |
+  | 日线 daily | decision + waiting | 今天有没有机会，没有就等 |
+  | 小周期 intraday | entry refinement | 只帮找进场点，不做决定 |
+  | 江恩/斐波那契 Gann/Fibonacci | auxiliary only | 提醒看一眼，永不拍板 |
+  | 品种画像 instrument profile | adapt parameters | 流动性不同，参数跟着调，规则公开 |
+
+- **Instrument profiles, not a dead formula** — liquidity, volatility and
+  history length differ per instrument, so disclosed parameters adapt:
+  fee/slippage by liquidity tier, conviction threshold and timing-window
+  scale by volatility regime, bounded and recorded in every plan
+  (`bshl/instrument.py`). Rules are fixed in advance, identical within a
+  class, never fitted per symbol. Validation breaks out by instrument
+  class; unlike markets are never pooled into one headline without it.
+- **Nested timeframes & timing windows** — yearly > quarterly > monthly > weekly > daily
+  stack （大小套娃） with per-level phase/direction/momentum （动势）, honest
+  insufficient-history reporting, intraday demoted to refinement, and a stated
+  timing window per plan. [Reference](references/scenario_structure.md)
 - **Agent trade plans** — market-agnostic OHLCV contract, structured
   plan with dual-display levels, entry zone, stop, TP ladder,
   invalidation, evidence tally. [Architecture](docs/AGENT_ARCHITECTURE.md) ·
@@ -182,7 +237,17 @@ and [Contributing](CONTRIBUTING.md).
 （第一段推动、第二段回撤、第三段延续或失败）的概率，找准最低/最高点
 定进出场位置；等结构确认后在右侧提前布局，不是机械套公式，
 也不是左侧猜顶猜底。每次判断都说清：依据是什么、什么触发确认、
-什么变化会让它失效。
+什么变化会让它失效。**主战场是日线及以上**：周线定结构背景，日线判三段与等待；
+日线以内的小周期是 AI 量化与做市商的战场，绝大多数散户在速度、数据、成本上
+不可能与之对抗，本框架不参与——小周期只做进场点微调，永不独立决策。散户的
+结构性优势恰恰相反：耐心、没有被迫交易、仓位纪律。这是结构优势，不是保证；
+正期望仍未证明（见回测报告）。周期是大小套娃：**年线 > 季线 > 月线 > 周线 >
+日线 > 小周期微调**。大套娃的趋势是小套娃所处的环境，找机会必须同时看两层：
+当前及更小周期的量价行为，加上上一级大周期的动势，靠大小周期切换综合判断。
+年线/季线是顶层背景（环境/方向/动势），月线/周线是结构背景，日线做决策。
+历史太短撑不起某一层时（如年轻加密资产没几根年线），如实报历史不足，不编造
+判断。每个机会的进出场时间窗长短不同，计划必须写明预计有效窗口与确认须在
+多久内出现。
 
 > **不构成投资建议。** BSHL 是研究与复盘工具，默认不下单（实盘仅经操作者适配器与硬门控）、不预测收益，
 > 分数与结构都不是盈利概率或保证。真实交易决定由使用者自行作出。
